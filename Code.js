@@ -310,6 +310,141 @@ var FIVE_HOURS_MS = 18000000;
 var TWELVE_HOURS_MS = 43200000;
 var ONE_HOUR_MS = 3600000;
 
+// ---------------------------------------------------------------------------
+// UNIFIED ACTIVITY SOURCE - "Hours by activity type" ("Raw Data" tab)
+// ---------------------------------------------------------------------------
+// Col M (index 12) = Initials (used directly as agent ID)
+// Cols N:O (indexes 13-14) = Activity type -> Normalized tagging map
+var ACTIVITY_SOURCE_SPREADSHEET_ID = '1BdfzajJrqnXERasMwtf-xqgJiRm1iwHcsuAgAQPhUAY';
+var ACTIVITY_SOURCE_SHEET_NAME = 'Raw Data';
+var ACTIVITY_FALLBACK_TAG_MAP = {
+  'Break 30 Minute': 'Lunch',
+  'Break Away From Desk': 'Break',
+  'Coordinator Start': 'Login',
+  'Coordinator Stop': 'Logout',
+  'Training Coaching': 'Coaching',
+  'Training In Class': 'Training In Class',
+  'Training In Seat': 'Training In Seat',
+  'Training Mentoring': 'Training Mentoring',
+  'Training Program': 'Training Program',
+  'Training Client Coaching': 'Training Client Coaching',
+  'System/Equipment Internal Issue': 'System/Equipment Internal Issue'
+};
+var OTHER_ACTIVITY_TAGS = [
+  'Coaching',
+  'Training In Class',
+  'Training In Seat',
+  'Training Mentoring',
+  'Training Program',
+  'Training Client Coaching',
+  'System/Equipment Internal Issue'
+];
+
+function loadUnifiedActivityData_(filterAgentId) {
+  var result = {
+    agentEvents: {},
+    breakLunchMap: {},
+    otherActivitiesMap: {},
+    rawEventsById: {}
+  };
+  var targetId = filterAgentId ? String(filterAgentId).trim().toUpperCase() : null;
+  var actSs = SpreadsheetApp.openById(ACTIVITY_SOURCE_SPREADSHEET_ID);
+  var rawSheet = actSs.getSheetByName(ACTIVITY_SOURCE_SHEET_NAME);
+  if (!rawSheet) {
+    throw new Error('Sheet "' + ACTIVITY_SOURCE_SHEET_NAME + '" not found in Hours by activity type workbook.');
+  }
+  var data = rawSheet.getDataRange().getDisplayValues();
+  if (data.length <= 1) return result;
+
+  // Build normalized tag map dynamically from cols N:O with fallback
+  var tagMap = {};
+  for (var tk in ACTIVITY_FALLBACK_TAG_MAP) tagMap[tk] = ACTIVITY_FALLBACK_TAG_MAP[tk];
+  for (var m = 1; m < data.length; m++) {
+    var rawTypeKey = data[m].length > 13 ? String(data[m][13] || '').trim() : '';
+    var normVal = data[m].length > 14 ? String(data[m][14] || '').trim() : '';
+    if (rawTypeKey && normVal && rawTypeKey !== 'Activity type') {
+      tagMap[rawTypeKey] = normVal;
+    }
+  }
+
+  var tz = Session.getScriptTimeZone();
+  for (var i = 1; i < data.length; i++) {
+    var row = data[i];
+    var actType = String(row[0] || '').trim();
+    var id = row.length > 12 ? String(row[12] || '').trim().toUpperCase() : '';
+    if (!actType || !id) continue;
+    if (targetId && id !== targetId) continue;
+
+    var normTag = tagMap[actType] || actType;
+    var startDateStr = String(row[1] || '').trim();
+    var startTimeStr = String(row[5] || '').trim();
+    var endTimeStr = String(row[6] || '').trim();
+    var endDateStr = String(row[7] || '').trim() || startDateStr;
+    var durHours = parseFloat(row[11]) || 0;
+    var durMs = Math.round(durHours * 3600000);
+    var startMs = parseDateTimeStr(startDateStr, startTimeStr);
+    var endMs = parseDateTimeStr(endDateStr, endTimeStr);
+
+    if (normTag === 'Login') {
+      if (startMs) {
+        if (!result.agentEvents[id]) result.agentEvents[id] = { logins: [], logouts: [] };
+        result.agentEvents[id].logins.push(startMs);
+      }
+    } else if (normTag === 'Logout') {
+      var outMs = startMs || endMs;
+      if (outMs) {
+        if (!result.agentEvents[id]) result.agentEvents[id] = { logins: [], logouts: [] };
+        result.agentEvents[id].logouts.push(outMs);
+      }
+    } else if (normTag === 'Lunch' || normTag === 'Break') {
+      var blDateMs = parseDateToMs(startDateStr);
+      if (blDateMs) {
+        var blKey = Utilities.formatDate(new Date(blDateMs), tz, 'M/d/yyyy') + '_' + id;
+        if (!result.breakLunchMap[blKey]) result.breakLunchMap[blKey] = { lunchMs: 0, breakMs: 0 };
+        if (normTag === 'Lunch') result.breakLunchMap[blKey].lunchMs += durMs;
+        if (normTag === 'Break') result.breakLunchMap[blKey].breakMs += durMs;
+      }
+    } else if (OTHER_ACTIVITY_TAGS.indexOf(normTag) !== -1) {
+      var oDateMs = parseDateToMs(startDateStr);
+      if (oDateMs) {
+        var oKey = Utilities.formatDate(new Date(oDateMs), tz, 'M/d/yyyy') + '_' + id;
+        if (!result.otherActivitiesMap[oKey]) {
+          result.otherActivitiesMap[oKey] = {
+            'Coaching': 0,
+            'Training In Class': 0,
+            'Training In Seat': 0,
+            'Training Mentoring': 0,
+            'Training Program': 0,
+            'Training Client Coaching': 0,
+            'System/Equipment Internal Issue': 0,
+            totalOtherMs: 0
+          };
+        }
+        result.otherActivitiesMap[oKey][normTag] += durMs;
+        result.otherActivitiesMap[oKey].totalOtherMs += durMs;
+      }
+    }
+
+    if (targetId && startMs) {
+      if (!result.rawEventsById[id]) result.rawEventsById[id] = [];
+      result.rawEventsById[id].push({
+        tag: normTag,
+        startMs: startMs,
+        endMs: endMs,
+        durMs: durMs,
+        startTimeStr: startTimeStr,
+        endTimeStr: endTimeStr
+      });
+    }
+  }
+
+  for (var key in result.agentEvents) {
+    result.agentEvents[key].logins.sort(function(a, b) { return a - b; });
+    result.agentEvents[key].logouts.sort(function(a, b) { return a - b; });
+  }
+  return result;
+}
+
 // Tolerant COX OB detection: "COX OB", "COX-OB", "COXOB" and "cox ob" all match.
 // "COX BIL" does not, so billing agents stay on the standard schedule cap.
 function isCoxObLob_(lob) {
@@ -542,59 +677,18 @@ function consolidateData(startDateStr, endDateStr) {
     'Undertime', 'Lost Hours', 'Inshift Lost hours', 'Status', 'Productive Hours',
     'System Adjustment', 'Approval Status', 'Disputed Hours', 'Dispute Status',
     'Inshift Auto Adj', 'System Auto Adj', 'Total Punch Count', 'Auto-Adjusted Count',
-    'Pending System Lost', 'Total Lunch', 'Total Break', 'Over Lunch Lost', 'Over Break Lost'
+    'Pending System Lost', 'Total Lunch', 'Total Break', 'Over Lunch Lost', 'Over Break Lost',
+    'Coaching', 'Training In Class', 'Training In Seat', 'Training Mentoring', 'Training Program', 'Training Client Coaching', 'System/Equipment Internal Issue', 'Total Other Activity'
   ];
   targetSheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
   
   var filterStartDate = parseDateToMs(startDateStr);
   var filterEndDate = parseDateToMs(endDateStr) + 86399999;
   
-  var agentEvents = {}; 
-  var loginSheet = ss.getSheetByName('Login');
-  var logoutSheet = ss.getSheetByName('Logout');
-  
-  function processActivityTab(sheet, type) {
-    if (!sheet) return;
-    var data = sheet.getDataRange().getDisplayValues(); 
-    for (var i = 1; i < data.length; i++) {
-      var id = data[i][0]; var dateVal = data[i][3]; var timeVal = data[i][5]; 
-      var tMs = parseDateTimeStr(dateVal, timeVal);
-      if (id && tMs) {
-        if (!agentEvents[id]) agentEvents[id] = { logins: [], logouts: [] };
-        agentEvents[id][type].push(tMs);
-      }
-    }
-  }
-  
-  processActivityTab(loginSheet, 'logins');
-  processActivityTab(logoutSheet, 'logouts');
-  for (var key in agentEvents) {
-    agentEvents[key].logins.sort(function(a, b){ return a - b; });
-    agentEvents[key].logouts.sort(function(a, b){ return a - b; });
-  }
-
-  var lunchSheet = ss.getSheetByName('Lunch');
-  var breakSheet = ss.getSheetByName('Break');
-  var breakLunchMap = {};
-
-  function processBreakLunchTab(sheet, type) {
-    if (!sheet) return;
-    var data = sheet.getDataRange().getDisplayValues();
-    for (var i = 1; i < data.length; i++) {
-      var id = data[i][0];
-      var dateVal = data[i][3];
-      var durVal = parseFloat(data[i][7]) || 0; 
-      var durMs = Math.round(durVal * 3600000);
-      var formattedDate = Utilities.formatDate(new Date(parseDateToMs(dateVal)), Session.getScriptTimeZone(), "M/d/yyyy");
-      var dKey = formattedDate + "_" + id;
-      
-      if (!breakLunchMap[dKey]) breakLunchMap[dKey] = { lunchMs: 0, breakMs: 0 };
-      if (type === 'LUNCH') breakLunchMap[dKey].lunchMs += durMs;
-      if (type === 'BREAK') breakLunchMap[dKey].breakMs += durMs;
-    }
-  }
-  processBreakLunchTab(lunchSheet, 'LUNCH');
-  processBreakLunchTab(breakSheet, 'BREAK');
+  var unifiedActivity = loadUnifiedActivityData_(null);
+  var agentEvents = unifiedActivity.agentEvents;
+  var breakLunchMap = unifiedActivity.breakLunchMap;
+  var otherActivitiesMap = unifiedActivity.otherActivitiesMap;
 
   var finalData = [];
   var ONE_HOUR_LUNCH_MS = 3600000;
@@ -913,12 +1007,21 @@ function consolidateData(startDateStr, endDateStr) {
                 }
               }
               
+              var oAct = otherActivitiesMap[formattedDate + "_" + String(agentId || '').trim().toUpperCase()] || null;
               finalData.push([
                 formattedDate, agentId, om, sup, agent, lob, schedHour, sheetName,
                 outLogin, outLogout, outLate, outUnder, outLost, outInshift, outStatus,
                 outProductive, outSysAdj, outApproval, outDispAdj, outDispStatus,
                 outInshiftAutoStr, outSysAutoStr, totalPunchCount, autoAdjustedCount,
-                outPendingSysLostStr, outTotalLunchStr, outTotalBreakStr, outOverLunchLostStr, outOverBreakLostStr
+                outPendingSysLostStr, outTotalLunchStr, outTotalBreakStr, outOverLunchLostStr, outOverBreakLostStr,
+                oAct ? formatMs(oAct['Coaching']) : "0:00",
+                oAct ? formatMs(oAct['Training In Class']) : "0:00",
+                oAct ? formatMs(oAct['Training In Seat']) : "0:00",
+                oAct ? formatMs(oAct['Training Mentoring']) : "0:00",
+                oAct ? formatMs(oAct['Training Program']) : "0:00",
+                oAct ? formatMs(oAct['Training Client Coaching']) : "0:00",
+                oAct ? formatMs(oAct['System/Equipment Internal Issue']) : "0:00",
+                oAct ? formatMs(oAct.totalOtherMs) : "0:00"
               ]);
             }
       }
@@ -989,7 +1092,15 @@ function searchAgentDashboard(searchName) {
         punchCount: data[i][22] || "0", autoCount: data[i][23] || "0",
         pendingSysLost: data[i][24] || "0:00",
         totalLunch: data[i][25] || "0:00", totalBreak: data[i][26] || "0:00",
-        overLunch: data[i][27] || "0:00", overBreak: data[i][28] || "0:00"
+        overLunch: data[i][27] || "0:00", overBreak: data[i][28] || "0:00",
+        coaching: data[i][29] || "0:00",
+        trainingInClass: data[i][30] || "0:00",
+        trainingInSeat: data[i][31] || "0:00",
+        trainingMentoring: data[i][32] || "0:00",
+        trainingProgram: data[i][33] || "0:00",
+        trainingClientCoaching: data[i][34] || "0:00",
+        systemIssue: data[i][35] || "0:00",
+        totalOtherActivity: data[i][36] || "0:00"
       });
     }
   }
@@ -1013,7 +1124,15 @@ function getAllDashboardData() {
       punchCount: data[i][22] || "0", autoCount: data[i][23] || "0",
       pendingSysLost: data[i][24] || "0:00",
       totalLunch: data[i][25] || "0:00", totalBreak: data[i][26] || "0:00",
-      overLunch: data[i][27] || "0:00", overBreak: data[i][28] || "0:00"
+      overLunch: data[i][27] || "0:00", overBreak: data[i][28] || "0:00",
+        coaching: data[i][29] || "0:00",
+        trainingInClass: data[i][30] || "0:00",
+        trainingInSeat: data[i][31] || "0:00",
+        trainingMentoring: data[i][32] || "0:00",
+        trainingProgram: data[i][33] || "0:00",
+        trainingClientCoaching: data[i][34] || "0:00",
+        systemIssue: data[i][35] || "0:00",
+        totalOtherActivity: data[i][36] || "0:00"
     });
   }
   return { data: results };
@@ -1172,10 +1291,6 @@ function processBatchApproval(payload) {
 
 function getAgentChronologicalDetails(agentId, dateStr, schedStr, lobStr) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var loginSheet = ss.getSheetByName('Login');
-  var logoutSheet = ss.getSheetByName('Logout');
-  var lunchSheet = ss.getSheetByName('Lunch');
-  var breakSheet = ss.getSheetByName('Break');
   var consolidatedSheet = ss.getSheetByName('Consolidated File');
   var disputeSheet = ss.getSheetByName('Dispute');
   var autoAdjSheet = ss.getSheetByName('Auto Adjusted Hours');
@@ -1246,59 +1361,40 @@ function getAgentChronologicalDetails(agentId, dateStr, schedStr, lobStr) {
   var windowStart = shiftStartTime ? (shiftStartTime - (4 * 3600000)) : baseDateMs;
   var windowEnd = shiftStartTime ? (shiftStartTime + (15 * 3600000)) : (baseDateMs + 86399999);
   
-  function fetchEvents(sheet, type) {
-    if(!sheet) return;
-    var data = sheet.getDataRange().getDisplayValues();
-    for (var i = 1; i < data.length; i++) {
-      if (data[i][0] === agentId) {
-        var tMs = parseDateTimeStr(data[i][3], data[i][5]);
-        if (tMs && tMs >= windowStart && tMs <= windowEnd) {
-          var timeDisplay = data[i][5];
-          var baseDay = new Date(baseDateMs).getDate(); var eventDay = new Date(tMs).getDate();
-          if (baseDay !== eventDay) timeDisplay += " (+1d)";
-          events.push({ timeMs: tMs, timeStr: timeDisplay, type: type, originalMs: tMs });
-        }
-      }
+  var unified = loadUnifiedActivityData_(agentId);
+  var rawList = unified.rawEventsById[String(agentId || '').trim().toUpperCase()] || [];
+  var baseDay = new Date(baseDateMs).getDate();
+  for (var ri = 0; ri < rawList.length; ri++) {
+    var ev = rawList[ri];
+    if ((ev.tag === 'Login' || ev.tag === 'Logout') && ev.startMs && ev.startMs >= windowStart && ev.startMs <= windowEnd) {
+      var timeDisplay = ev.startTimeStr || '';
+      var eventDay = new Date(ev.startMs).getDate();
+      if (baseDay !== eventDay) timeDisplay += " (+1d)";
+      events.push({ timeMs: ev.startMs, timeStr: timeDisplay, type: ev.tag.toUpperCase(), originalMs: ev.startMs });
     }
   }
-  
-  fetchEvents(loginSheet, 'LOGIN');
-  fetchEvents(logoutSheet, 'LOGOUT');
   events = sortEventsByState(events, 'LOGIN', 'LOGOUT');
 
   var loggedLunchMs = 0;
   var loggedBreakMs = 0;
   var breakLunchEvents = [];
 
-  function fetchBreakLunchEvents(sheet, activityType) {
-    if (!sheet) return;
-    var data = sheet.getDataRange().getDisplayValues();
-    for (var i = 1; i < data.length; i++) {
-      if (data[i][0] === agentId) {
-        var startMs = parseDateTimeStr(data[i][3], data[i][5]);
-        var endMs = parseDateTimeStr(data[i][4], data[i][6]);
-        var durVal = parseFloat(data[i][7]) || 0;
-        var durMs = Math.round(durVal * 3600000);
-
-        if (startMs && startMs >= windowStart && startMs <= windowEnd) {
-          if (activityType === 'LUNCH') loggedLunchMs += durMs;
-          if (activityType === 'BREAK') loggedBreakMs += durMs;
-
-          var timeRangeStr = (data[i][5] || "") + " - " + (data[i][6] || "");
-          breakLunchEvents.push({
-            timeMs: startMs,
-            endTimeMs: endMs,
-            type: activityType,
-            durStr: formatMs(durMs),
-            timeRange: timeRangeStr
-          });
-        }
-      }
-    }
-  }
   if (!isOff || events.length > 0) {
-    fetchBreakLunchEvents(lunchSheet, 'LUNCH');
-    fetchBreakLunchEvents(breakSheet, 'BREAK');
+    for (var bi = 0; bi < rawList.length; bi++) {
+      var bev = rawList[bi];
+      if (!bev.startMs || bev.startMs < windowStart || bev.startMs > windowEnd) continue;
+      var upTag = bev.tag.toUpperCase();
+      if (upTag === 'LOGIN' || upTag === 'LOGOUT') continue;
+      if (upTag === 'LUNCH') loggedLunchMs += bev.durMs;
+      if (upTag === 'BREAK') loggedBreakMs += bev.durMs;
+      breakLunchEvents.push({
+        timeMs: bev.startMs,
+        endTimeMs: bev.endMs,
+        type: upTag,
+        durStr: formatMs(bev.durMs),
+        timeRange: (bev.startTimeStr || "") + " - " + (bev.endTimeStr || "")
+      });
+    }
   }
 
   var rawLogins = events.filter(function(e) { return e.type === 'LOGIN'; });
@@ -1804,8 +1900,6 @@ function executeAutoAdjustEngine(thresholdMins) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var consSheet = ss.getSheetByName('Consolidated File');
   var autoAdjSheet = ss.getSheetByName('Auto Adjusted Hours');
-  var loginSheet = ss.getSheetByName('Login');
-  var logoutSheet = ss.getSheetByName('Logout');
   
   if (!consSheet) return { success: false, error: "Consolidated File not found." };
   
@@ -1819,26 +1913,7 @@ function executeAutoAdjustEngine(thresholdMins) {
   var cData = consSheet.getDataRange().getDisplayValues();
   if (cData.length <= 1) return { success: false, error: "No consolidated data available." };
 
-  var agentEvents = {};
-  function loadPunches(sheet, type) {
-    if (!sheet) return;
-    var data = sheet.getDataRange().getDisplayValues();
-    for (var i = 1; i < data.length; i++) {
-      var id = data[i][0]; var dateVal = data[i][3]; var timeVal = data[i][5];
-      var tMs = parseDateTimeStr(dateVal, timeVal);
-      if (id && tMs) {
-        if (!agentEvents[id]) agentEvents[id] = { logins: [], logouts: [] };
-        agentEvents[id][type].push(tMs);
-      }
-    }
-  }
-  loadPunches(loginSheet, 'logins');
-  loadPunches(logoutSheet, 'logouts');
-
-  for (var key in agentEvents) {
-    agentEvents[key].logins.sort(function(a, b){ return a - b; });
-    agentEvents[key].logouts.sort(function(a, b){ return a - b; });
-  }
+  var agentEvents = loadUnifiedActivityData_(null).agentEvents;
 
   var autoMap = {};
   var timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");

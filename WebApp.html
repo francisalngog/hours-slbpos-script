@@ -1,0 +1,3236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #4f46e5; --primary-hover: #4338ca;
+      --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+      --auto-adj: #f97316; --auto-adj-bg: #fff7ed; --auto-adj-border: #fdba74;
+      --bg: #f4f7f9; --card-bg: #ffffff;
+      --text: #1e293b; --text-muted: #64748b; --border: #e2e8f0;
+      --ot-bg: #f3e8ff; --ot-border: #a855f7; --ot-text: #7e22ce;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', sans-serif; background-color: var(--bg); margin: 0; padding: 0; color: var(--text); min-height: 100vh; text-rendering: optimizeLegibility; }
+    
+    #loginScreen { position: fixed; top:0; left:0; width:100%; height:100%; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); display:flex; align-items:center; justify-content:center; z-index: 2000; padding: 15px; }
+    .login-box { background: white; padding: 35px 25px; border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4); width: 100%; max-width: 400px; text-align: center; }
+    .login-box h2 { margin: 0 0 8px 0; font-size: 22px; font-weight: 800; color: var(--text); }
+    .login-box p { color: var(--text-muted); margin-bottom: 20px; font-size: 13px; }
+    .login-box input { width: 100%; padding: 14px; margin-bottom: 12px; border: 2px solid var(--border); border-radius: 8px; font-family: 'Inter'; font-size: 14px; transition:0.2s;}
+    .login-box input:focus { outline: none; border-color: var(--primary); }
+    .login-box button { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 15px; min-height: 48px; }
+    .login-box button:hover { background: var(--primary-hover); }
+
+    .navbar { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: white; padding: 10px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 100; gap: 10px;}
+    .navbar-brand { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; width: auto; }
+    .navbar h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.5px; padding: 8px 0; white-space: nowrap; }
+    
+    .nav-tabs { display: flex; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; scrollbar-width: none; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab { background: transparent; border: none; color: rgba(255,255,255,0.7); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; padding: 10px 14px; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; border-radius: 6px 6px 0 0; }
+    .nav-tab:hover { color: white; }
+    .nav-tab.active { color: white; border-bottom: 3px solid #60a5fa; background: rgba(255,255,255,0.12); }
+    #adminNavTab, #mgrDispNavTab, #wfmDispNavTab, #adminToolNavTab, #dispTrackerNavTab, #riskNavTab { color: #fca5a5; } 
+    #adminNavTab.active, #mgrDispNavTab.active, #wfmDispNavTab.active, #adminToolNavTab.active, #dispTrackerNavTab.active, #riskNavTab.active { color: #fef2f2; border-bottom: 3px solid #ef4444; background: rgba(239,68,68,0.18); }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .nav-user-label { font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 6px; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.15); white-space: nowrap; }
+    .nav-coverage { font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.15); padding: 5px 10px; border-radius: 9999px; white-space: nowrap; }
+    .btn-tour { background: rgba(96, 165, 250, 0.25); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.4); padding: 6px 10px; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer; transition: 0.2s; }
+    .btn-tour:hover { background: rgba(96, 165, 250, 0.45); color: white; }
+    .btn-chg-pass { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer; transition: 0.2s; }
+    .btn-chg-pass:hover { background: rgba(255,255,255,0.25); }
+    .btn-logout { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 10px; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer; transition: 0.2s; }
+    .btn-logout:hover { background: rgba(239, 68, 68, 0.45); color: white; }
+    
+    .container { max-width: 1400px; margin: 20px auto; padding: 0 15px; }
+    .card { background: var(--card-bg); padding: 20px; border-radius: 14px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.04); margin-bottom: 20px; border: 1px solid var(--border); }
+    .tab-content { display: none; animation: fadeIn 0.3s ease; } .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .search-wrapper { position: relative; max-width: 650px; margin: 0 auto; }
+    .search-title { text-align: center; margin-bottom: 20px; font-weight: 800; font-size: 20px; letter-spacing: -0.5px;}
+    input[type="text"], input[type="password"], input[type="date"], select { width: 100%; box-sizing: border-box; padding: 12px; border: 2px solid var(--border); border-radius: 10px; font-size: 14px; font-family: 'Inter'; transition: all 0.2s; min-height: 44px; }
+    input[type="text"]:focus, input[type="password"]:focus, input[type="date"]:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+    .autocomplete-items { position: absolute; border: 1px solid var(--border); border-radius: 10px; border-top: none; z-index: 99; top: 100%; left: 0; right: 0; background-color: #fff; max-height: 220px; overflow-y: auto; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); display: none; margin-top: 6px;}
+    .autocomplete-items div { padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .autocomplete-items div:hover { background-color: #f8fafc; color: var(--primary); font-weight: 600; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .metric-card { background: white; padding: 18px 20px; border-radius: 14px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; }
+    .metric-card.highlight { background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); color: white; border: none; }
+    .metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px; color: var(--text-muted); }
+    .metric-card.highlight .metric-label { color: rgba(255,255,255,0.85); }
+    .metric-value { font-size: 22px; font-weight: 800; line-height: 1.1; }
+
+    .filters-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; background: white; padding: 18px; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); align-items:flex-end;}
+    .filter-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 140px; position: relative; }
+    .filter-group label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;}
+    
+    .multi-select-btn { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; background-color: #f8fafc; cursor: pointer; text-align: left; display:flex; justify-content:space-between; align-items:center; min-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; gap: 8px;}
+    .multi-select-btn span:first-child { overflow: hidden; text-overflow: ellipsis; }
+    .multi-select-dropdown { display:none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 20px -3px rgba(0,0,0,0.15); z-index: 200; margin-top: 4px; max-height: 250px; overflow-y: auto; padding: 10px; min-width: 200px; }
+    .ms-search-input { margin-bottom: 8px; padding: 8px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; width: 100%; box-sizing: border-box; }
+    .ms-controls { display:flex; justify-content:space-between; margin-bottom:8px; border-bottom:1px solid #eee; padding-bottom:6px; }
+    .ms-controls span { font-size:11px; color:var(--primary); cursor:pointer; font-weight:700; }
+    .ms-item { padding: 6px 4px; font-size: 12px; display:flex; align-items:center; gap:8px; cursor:pointer;}
+    .ms-item:hover { background-color: #f1f5f9; }
+    .clear-all-btn { background: #f1f5f9; color: #475569; border:none; padding:10px 16px; border-radius:8px; font-weight:700; cursor:pointer; transition:0.2s; min-height:44px; font-size:12px; }
+    .clear-all-btn:hover { background: #e2e8f0; color: #1e293b; }
+
+    .table-container { overflow-x: auto; background: white; border-radius: 14px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03); border: 1px solid var(--border); margin-bottom: 20px; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background-color: #f8fafc; font-weight: 700; color: var(--text-muted); text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; border-bottom: 2px solid var(--border); }
+    .level-sup { background-color: #ffffff; font-weight: 700; cursor: pointer; transition: background 0.2s;} .level-sup:hover { background-color: #f1f5f9; }
+    .level-agt { background-color: #f8fafc; font-weight: 600; cursor: pointer; transition: background 0.2s; } .level-agt:hover { background-color: #e2e8f0; }
+    .level-day { background-color: #ffffff; font-weight: 500; color: var(--text-muted); }
+    .tree-cell { display: flex; align-items: center; gap: 8px; }
+    .level-agt .tree-cell { padding-left: 20px; color: #334155; } .level-day .tree-cell { padding-left: 40px; color: var(--text-muted); font-size: 12px; }
+    .chevron { transition: transform 0.3s ease; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+    
+    .badge { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
+    .badge-success { background-color: #d1fae5; color: #047857; } .badge-warning { background-color: #fef3c7; color: #b45309; }
+    .badge-danger { background-color: #fee2e2; color: #b91c1c; } .badge-neutral { background-color: #f1f5f9; color: #475569; }
+    .badge-auto-adj { background-color: #ffedd5; color: #c2410c; }
+
+    /* Monday.com Board Style Badges & Risk Cards */
+    .board-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; }
+    .board-approved { background-color: #00c875; color: white; }
+    .board-disapproved { background-color: #e2445c; color: white; }
+    .board-pending-mgr { background-color: #fdab3d; color: white; }
+    .board-pending-wfm { background-color: #579bfc; color: white; }
+
+    .risk-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .risk-critical { background-color: #7f1d1d; color: #fef2f2; }
+    .risk-high { background-color: #ef4444; color: white; }
+    .risk-medium { background-color: #f59e0b; color: white; }
+    .risk-low { background-color: #3b82f6; color: white; }
+
+    /* DONEZO STYLE RISK DASHBOARD UI */
+    .risk-dashboard-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 15px;}
+    .risk-cards-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .risk-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 18px; cursor: pointer; transition: all 0.2s; position: relative; }
+    .risk-card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-color: #cbd5e1; }
+    .risk-card.active { border: 2px solid var(--primary); background: #f8fafc; }
+    .risk-card-icon { font-size: 26px; margin-bottom: 12px; }
+    .risk-card-title { font-size: 14px; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .risk-card-desc { font-size: 11px; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4; min-height: 30px; }
+    .risk-card-count { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1; margin-bottom: 4px;}
+    .risk-card-meta { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;}
+    .risk-card-badge { position: absolute; top: 15px; right: 15px; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
+    .rcb-critical { background: #fee2e2; color: #b91c1c; }
+    .rcb-active { background: #e0e7ff; color: #3730a3; }
+    .rcb-warning { background: #fef3c7; color: #b45309; }
+    
+    /* SCROLL FIX APPLIED HERE */
+    .risk-split-pane { display: flex; gap: 0; background: white; border-radius: 14px; border: 1px solid var(--border); overflow: hidden; height: 600px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.04); }
+    .risk-left-pane { width: 320px; border-right: 1px solid var(--border); display: flex; flex-direction: column; background: #f8fafc; height: 100%; }
+    .risk-left-header { padding: 18px; border-bottom: 1px solid var(--border); font-weight: 800; font-size: 15px; color: var(--text); background: white;}
+    .risk-agent-list { flex: 1; overflow-y: auto; padding: 12px; -webkit-overflow-scrolling: touch; min-height: 0;}
+    .risk-agent-item { padding: 14px; background: white; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.02);}
+    .risk-agent-item:hover { border-color: #94a3b8; }
+    .risk-agent-item.active { border-color: var(--primary); border-width: 2px; background: #eff6ff; }
+    .rai-name { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 3px;}
+    .rai-id { font-size: 11px; color: var(--text-muted); font-weight: 500;}
+    .rai-badge { background: #ef4444; color: white; font-size: 11px; font-weight: 800; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);}
+    
+    .risk-right-pane { flex: 1; display: flex; flex-direction: column; background: white; height: 100%; overflow: hidden;}
+    .risk-right-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #1e293b; color: white; flex-shrink: 0;}
+    .risk-details-content { padding: 25px; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fdfdfd; min-height: 0;}
+    .risk-detail-card { border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; background: white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); transition: 0.2s;}
+    .risk-detail-card:hover { border-color: #cbd5e1; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+    .rdc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px; }
+    .rdc-title { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 6px;}
+    .rdc-desc { font-size: 13px; color: #475569; margin-bottom: 15px; line-height: 1.5;}
+    .rdc-fix { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 12px 15px; border-radius: 8px; font-size: 12px; color: #065f46; display: flex; gap: 10px; align-items: center; margin-bottom: 18px; font-weight: 500;}
+    .rdc-actions { display: flex; justify-content: flex-end; align-items: center; gap: 15px; border-top: 1px solid #f1f5f9; padding-top: 15px; }
+
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); overflow: auto; align-items: center; justify-content: center; padding: 10px; }
+    .modal-content { position: relative; background-color: transparent; width: 1100px; max-width: 100%; display: flex; gap: 15px; height: 85vh; max-height: 900px; margin: auto; transition: all 0.3s ease; }
+    
+    /* UNIVERSAL CLOSE BUTTON FIX */
+    .close-modal-btn { position: absolute; top: -15px; right: -15px; width: 36px; height: 36px; background: white; border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.2); font-size: 24px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10000; color: #64748b; border: 2px solid #e2e8f0; transition: 0.2s;}
+    .close-modal-btn:hover { color: #ef4444; border-color: #ef4444; transform: scale(1.05); }
+
+    .panel { background: var(--card-bg); border-radius: 14px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); display: flex; flex-direction: column; overflow: hidden; }
+    .panel-left { flex: 1.2; position: relative; } .panel-right { flex: 1; background: #f8fafc; border-left: 1px solid var(--border); }
+    
+    .modal-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: white;}
+    .modal-header h2 { margin: 0; font-size: 16px; font-weight: 800;}
+    .modal-stats { display: flex; flex-wrap: wrap; gap: 12px; padding: 15px 20px; border-bottom: 1px solid var(--border); background: white;}
+    .stat-box { flex: 1; min-width: 80px; } .stat-box span { display: block; font-size: 10px; color: var(--text-muted); font-weight: 700; margin-bottom: 3px; text-transform: uppercase; } .stat-box strong { font-size: 14px; font-weight: 700;}
+    .modal-body { padding: 20px; overflow-y: auto; flex: 1; background-color: #ffffff; -webkit-overflow-scrolling: touch; }
+    
+    .timeline { position: relative; padding: 0; margin: 0; list-style: none; }
+    .timeline::before { content: ''; position: absolute; top: 10px; bottom: 10px; left: 16px; width: 2px; background: var(--border); }
+    .timeline li { position: relative; padding-left: 40px; margin-bottom: 16px; display: flex; align-items: center; }
+    .timeline li::before { content: ''; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); border: 3px solid var(--card-bg); box-shadow: 0 0 0 1px var(--border); z-index: 1; }
+    .timeline li.in::before { background: var(--success); box-shadow: 0 0 0 1px var(--success); } .timeline li.out::before { background: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+    .timeline li.gap { flex-direction: column; align-items: flex-start; padding-top: 8px; padding-bottom: 8px;} .timeline li.gap::before { display: none; } 
+    .timeline li.break-lunch { flex-direction: column; align-items: flex-start; padding-top: 4px; padding-bottom: 4px; } .timeline li.break-lunch::before { background: #3b82f6; box-shadow: 0 0 0 1px #3b82f6; }
+    
+    .gap-card { background-color: #fffbeb; border: 1px dashed #f59e0b; padding: 10px 14px; border-radius: 8px; width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;}
+    .gap-card.sys { background-color: #eff6ff; border: 1px dashed #3b82f6; cursor: pointer; } .gap-card.sys span.desc, .gap-card.sys span.dur { color: #1d4ed8; }
+    .gap-card.sys.active-hl { background-color: #dbeafe; border: 2px solid #2563eb; transform: scale(1.01); box-shadow: 0 4px 6px rgba(37, 99, 235, 0.1); }
+    .gap-card.app { background-color: #ecfdf5; border: 1px solid #10b981; } .gap-card.app span.desc, .gap-card.app span.dur { color: #047857; }
+    .gap-card.ot { background-color: var(--ot-bg); border: 1px dashed var(--ot-border); } .gap-card.ot span.desc, .gap-card.ot span.dur { color: var(--ot-text); }
+    .gap-card.auto-adj { background-color: var(--auto-adj-bg); border: 1px dashed var(--auto-adj); } .gap-card.auto-adj span.desc, .gap-card.auto-adj span.dur { color: #c2410c; }
+    .gap-card.break-lunch-card { background-color: #f0f9ff; border: 1px solid #bae6fd; } .gap-card.break-lunch-card span.desc { color: #0369a1; } .gap-card.break-lunch-card span.dur { color: #0284c7; }
+    
+    .gap-card span.desc { color: #b45309; font-weight: 700; font-size: 12px; } .gap-card span.dur { color: #b45309; font-weight: 800; font-size: 13px; }
+    .btn-dispute { background: #4f46e5; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer; transition: 0.2s; min-height: 36px; }
+    .btn-dispute:hover { background: #4338ca; }
+    .btn-redispute { background: #f59e0b; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer; transition: 0.2s; min-height: 36px; }
+    .btn-redispute:hover { background: #d97706; }
+    .time-event { font-weight: 700; width: 80px; font-size: 12px; }
+
+    .admin-panel-header { background: #1e293b; color: white; padding: 16px 20px; border-bottom: 1px solid #334155; position: relative;}
+    .admin-panel-header h3 { margin: 0 0 4px 0; font-size: 15px;} .admin-panel-header p { margin: 0; font-size: 11px; color: #94a3b8;}
+    .admin-items-list { padding: 15px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+    .admin-item { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); display: flex; gap: 12px; align-items: flex-start; cursor: pointer; transition: 0.2s;}
+    .admin-item:hover { border-color: #93c5fd; } .admin-item.active-hl { border: 2px solid #3b82f6; background: #f0fdf4; }
+    
+    .chk-wrap { padding-top: 2px; }
+    .item-details { flex: 1; } .item-details h4 { margin: 0 0 4px 0; font-size: 13px; color: var(--text); }
+    .time-inputs { display: flex; gap: 8px; margin-top: 8px; align-items: center;}
+    .time-box { display: flex; flex-direction: column; } .time-box label { font-size: 10px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 2px;}
+    .time-box input { width: 45px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; text-align: center; font-weight: 700; font-family: 'Inter'; font-size: 13px;}
+    .time-box input:focus { border-color: var(--primary); outline: none; }
+    
+    .calc-preview { background: #1e1b4b; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;}
+    .calc-box { text-align: center; } .calc-box span { display: block; font-size: 9px; color: #a5b4fc; text-transform: uppercase; font-weight: 700; margin-bottom: 2px;} .calc-box strong { font-size: 16px; font-weight: 800; }
+    .calc-math { font-size: 18px; color: #6366f1; font-weight: 800; }
+    
+    .admin-actions { padding: 15px 20px; background: white; border-top: 1px solid var(--border); }
+    .remarks-input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; font-family: 'Inter'; font-size: 12px;}
+    .action-btns { display: flex; gap: 8px; }
+    .btn-approve { flex: 1; background: var(--success); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; min-height: 44px; font-size: 13px; } .btn-approve:hover { background: #047857; }
+    .btn-deny { flex: 1; background: var(--danger); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; min-height: 44px; font-size: 13px; } .btn-deny:hover { background: #b91c1c; }
+    .notice-box { background: #fffbeb; border: 1px solid #fef3c7; color: #b45309; padding: 10px 12px; border-radius: 8px; font-size: 11px; margin-bottom: 12px; line-height: 1.4; font-weight: 600; }
+    
+    .admin-tool-card { background: white; padding: 20px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
+    .admin-tool-card h3 { margin: 0 0 8px 0; font-size: 16px; font-weight: 800; }
+    .admin-tool-card p { margin: 0 0 15px 0; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+    .tool-controls { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+    .btn-export { background: #059669; color: white; border: none; padding: 12px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 13px; min-height: 44px; }
+    .btn-export:hover { background: #047857; }
+    
+    .dispute-info-card { background: white; padding: 14px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; font-size: 12px; }
+    .dispute-info-card div { margin-bottom: 8px; }
+    .dispute-info-card label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 2px; }
+    .proof-img-preview { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; max-height: 150px; object-fit: contain; display: block; }
+
+    .app-toast { position: fixed; bottom: 20px; right: 20px; z-index: 9999; padding: 14px 20px; background: #1e293b; color: white; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3); display: none; max-width: 90vw; animation: slideUp 0.3s ease; }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .tour-overlay { position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(15, 23, 42, 0.45); z-index: 8000; display: none; transition: all 0.3s ease; }
+    .tour-spotlight-box { position: fixed; z-index: 8005; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.45), 0 0 25px rgba(96, 165, 250, 0.6); border: 2px solid #60a5fa; transition: all 0.35s ease; pointer-events: none; display: none; }
+    .tour-card { position: fixed; z-index: 8010; background: #0f172a; color: white; padding: 22px; border-radius: 16px; width: 360px; max-width: 90vw; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15); display: none; animation: popIn 0.3s ease; }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.92) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    
+    .tour-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+    .tour-step-badge { font-size: 10px; font-weight: 800; background: var(--primary); padding: 4px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .tour-title { margin: 0 0 8px 0; font-size: 16px; font-weight: 800; color: white; }
+    .tour-body { font-size: 13px; line-height: 1.5; color: #94a3b8; margin-bottom: 18px; }
+    .tour-footer { display: flex; justify-content: space-between; align-items: center; }
+    .btn-tour-next { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-tour-next:hover { background: var(--primary-hover); }
+    .btn-tour-prev { background: rgba(255,255,255,0.1); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-tour-prev:hover { background: rgba(255,255,255,0.2); }
+    .btn-tour-skip { background: transparent; color: #94a3b8; border: none; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+    @media screen and (max-width: 900px) {
+      .modal-content { flex-direction: column; height: 90vh; width: 95%; overflow-y: auto; }
+      .panel-right { border-left: none; border-top: 1px solid var(--border); }
+      .navbar { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+      .desktop-nav { display: none !important; }
+      .mobile-menu-btn { display: flex !important; align-items: center; justify-content: center; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: white; border-radius: 8px; padding: 8px 12px; font-size: 18px; cursor: pointer; }
+      .user-mgmt-grid { grid-template-columns: 1fr !important; }
+      .risk-split-pane { flex-direction: column; height: auto; }
+      .risk-left-pane { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 400px; }
+      .risk-right-pane { height: 600px; }
+    }
+
+    .mobile-menu-btn { display: none; }
+    .drawer-overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 1500; transition: opacity 0.3s ease; }
+    .drawer-overlay.active { display: block; }
+    
+    .mobile-drawer { position: fixed; top:0; left: -280px; width: 280px; height: 100%; background: #0f172a; color: white; z-index: 1600; box-shadow: 10px 0 25px rgba(0,0,0,0.5); display: flex; flex-direction: column; transition: transform 0.3s ease-in-out; padding: 20px 15px; }
+    .mobile-drawer.active { transform: translateX(280px); }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 15px; margin-bottom: 15px; }
+    .drawer-header h2 { margin: 0; font-size: 16px; font-weight: 800; color: white; }
+    .drawer-close { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; }
+    
+    .drawer-tabs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .drawer-tab { background: transparent; border: 1px solid transparent; color: #94a3b8; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; padding: 12px 14px; text-align: left; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+    .drawer-tab.active { background: var(--primary); color: white; font-weight: 700; }
+    .drawer-tab.admin-tab { color: #fca5a5; }
+    .drawer-tab.admin-tab.active { background: #ef4444; color: white; }
+    
+    .drawer-footer { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 15px; display: flex; flex-direction: column; gap: 10px; }
+
+    @media screen and (max-width: 640px) {
+      .container { padding: 0 10px; margin: 12px auto; }
+      .card { padding: 15px; border-radius: 12px; }
+      .metrics-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .metric-card { padding: 14px; }
+      .metric-value { font-size: 18px; }
+      .filters-row { padding: 12px; gap: 10px; }
+      .filter-group { min-width: 100%; }
+      .action-btns { flex-direction: column; }
+      .calc-preview { flex-wrap: wrap; gap: 8px; justify-content: center; }
+    }
+
+    /* Fixed Bulk Action Bottom Bar */
+    .sticky-action-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 15px 20px; box-shadow: 0 -10px 20px rgba(0,0,0,0.1); border-top: 1px solid var(--border); z-index: 1000; display: none; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <h2>WFM Command Center</h2>
+    <p>Enter your credentials to access the system</p>
+    <input type="text" id="mainLoginUser" placeholder="Username" autocomplete="off" autocorrect="off" autocapitalize="none">
+    <input type="password" id="mainLoginPass" placeholder="Password">
+    <button onclick="executeMainLogin()" id="mainLoginBtn">Login</button>
+    <div id="mainLoginMsg" style="color: var(--danger); font-size: 12px; margin-top: 12px; font-weight: 600;"></div>
+  </div>
+</div>
+
+<div id="mainApp" style="display:none;">
+
+<div class="tour-overlay" id="tourOverlay"></div>
+<div class="tour-spotlight-box" id="tourSpotlight"></div>
+<div class="tour-card" id="tourCard">
+  <div class="tour-card-header">
+    <span class="tour-step-badge" id="tourStepBadge">Step 1 of 8</span>
+    <button class="drawer-close" onclick="endInteractiveTour()" style="font-size:18px;">&times;</button>
+  </div>
+  <h3 class="tour-title" id="tourTitle">Welcome to WFM Center</h3>
+  <div class="tour-body" id="tourBody">Let's take a quick guided tour of key application features.</div>
+  <div class="tour-footer">
+    <button class="btn-tour-skip" onclick="endInteractiveTour()">Skip Tour</button>
+    <div style="display:flex; gap:6px;">
+      <button class="btn-tour-prev" id="btnTourPrev" onclick="navigateTourStep(-1)">Back</button>
+      <button class="btn-tour-next" id="btnTourNext" onclick="navigateTourStep(1)">Next</button>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeMobileDrawer()"></div>
+<div class="mobile-drawer" id="mobileDrawer">
+  <div class="drawer-header">
+    <h2>WFM Command Center</h2>
+    <button class="drawer-close" onclick="closeMobileDrawer()">&times;</button>
+  </div>
+  <div class="drawer-tabs">
+    <button class="drawer-tab active" id="mAgentNavTab" onclick="switchTab('agentView', this); closeMobileDrawer();" style="display:none;">📱 Agent View</button>
+    <button class="drawer-tab" id="mManagerNavTab" onclick="switchTab('managerView', this); closeMobileDrawer();" style="display:none;">📊 Manager Dashboard</button>
+    <button class="drawer-tab admin-tab" id="mMgrDispNavTab" onclick="switchTab('mgrDispView', this); closeMobileDrawer();" style="display:none;">⚖️ Manager Disputes (L1)</button>
+    <button class="drawer-tab admin-tab" id="mWfmDispNavTab" onclick="switchTab('wfmDispView', this); closeMobileDrawer();" style="display:none;">🛡️ WFM Disputes (L2)</button>
+    <button class="drawer-tab admin-tab" id="mDispTrackerNavTab" onclick="switchTab('dispTrackerView', this); closeMobileDrawer();" style="display:none;">📋 Dispute Tracker</button>
+    <button class="drawer-tab admin-tab" id="mRiskNavTab" onclick="switchTab('riskDashboardView', this); closeMobileDrawer();" style="display:none;">⚠️ Risk Dashboard</button>
+    <button class="drawer-tab admin-tab" id="mAdminNavTab" onclick="switchTab('adminView', this); closeMobileDrawer();" style="display:none;">⚡ WFM Admin</button>
+    <button class="drawer-tab admin-tab" id="mAdminToolNavTab" onclick="switchTab('adminToolView', this); closeMobileDrawer();" style="display:none;">🛠️ Admin Tool</button>
+  </div>
+  <div class="drawer-footer">
+    <div class="nav-user-label" id="mCurrentUserBadge">User</div>
+    <div class="nav-coverage" id="mCoverageBadge" style="text-align:center;">Loading...</div>
+    <button class="btn-tour" onclick="startInteractiveTour(); closeMobileDrawer();" style="width:100%;">❓ Tour Guide</button>
+    <button class="btn-chg-pass" onclick="openChgPassModal(); closeMobileDrawer();" style="width:100%;">Password</button>
+    <button class="btn-logout" onclick="executeLogout()" style="width:100%;">Logout</button>
+  </div>
+</div>
+
+<div class="navbar" id="tourNavHeader">
+  <div class="navbar-brand">
+    <button class="mobile-menu-btn" onclick="openMobileDrawer()">☰</button>
+    <h1>WFM Command Center</h1>
+    <div class="nav-tabs desktop-nav">
+      <button class="nav-tab active" id="agentNavTab" onclick="switchTab('agentView', this)" style="display:none;">Agent View</button>
+      <button class="nav-tab" id="managerNavTab" onclick="switchTab('managerView', this)" style="display:none;">Manager Dashboard</button>
+      <button class="nav-tab" id="mgrDispNavTab" onclick="switchTab('mgrDispView', this)" style="display:none;">Manager Disputes (L1)</button>
+      <button class="nav-tab" id="wfmDispNavTab" onclick="switchTab('wfmDispView', this)" style="display:none;">WFM Disputes (L2)</button>
+      <button class="nav-tab" id="dispTrackerNavTab" onclick="switchTab('dispTrackerView', this)" style="display:none;">Dispute Tracker</button>
+      <button class="nav-tab" id="riskNavTab" onclick="switchTab('riskDashboardView', this)" style="display:none;">Risk Dashboard</button>
+      <button class="nav-tab" id="adminNavTab" onclick="switchTab('adminView', this)" style="display:none;">WFM Admin</button>
+      <button class="nav-tab" id="adminToolNavTab" onclick="switchTab('adminToolView', this)" style="display:none;">Admin Tool</button>
+    </div>
+  </div>
+  <div class="nav-right desktop-nav">
+    <div class="nav-user-label" id="currentUserBadge">User</div>
+    <div class="nav-coverage" id="coverageBadge">Loading...</div>
+    <button class="btn-tour" onclick="startInteractiveTour()">❓ Tour Guide</button>
+    <button class="btn-chg-pass" onclick="openChgPassModal()">Password</button>
+    <button class="btn-logout" onclick="executeLogout()">Logout</button>
+  </div>
+</div>
+
+<div class="container">
+  
+  <!-- ================= AGENT VIEW ================= -->
+  <div id="agentView" class="tab-content active">
+    <div class="card" style="padding-top: 20px; padding-bottom: 20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+        <div style="font-weight:700; font-size:13px; color:var(--text-muted);">SELECT PAY PERIOD(S)</div>
+        <div class="filter-group" style="min-width: 250px; max-width: 300px;" id="tourPayPeriodBox">
+           <div class="multi-select-btn" onclick="toggleMS('msAgentPayPeriods', event)" id="btn_msAgentPayPeriods"><span>Select Pay Periods</span> <span>▼</span></div>
+           <div class="multi-select-dropdown" id="msAgentPayPeriods">
+              <div class="ms-controls"><span onclick="msSelectAll('msAgentPayPeriods')">Select All</span><span onclick="msClear('msAgentPayPeriods')">Clear</span></div>
+              <div id="listAgentPayPeriods"></div>
+           </div>
+        </div>
+      </div>
+      <div class="search-wrapper" id="tourSearchWrapper">
+        <div class="search-title">View Schedule & Time Breakdown</div>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search agent name or type 'Administrator' for emergency override" autocomplete="off" autocorrect="off" autocapitalize="none">
+          <div id="autocompleteList" class="autocomplete-items"></div>
+        </div>
+        <div id="statusMessage" class="status-msg" style="text-align:center; margin-top:10px; font-weight:600; font-size:13px;"></div>
+      </div>
+    </div>
+
+    <div class="metrics-grid" id="agentMetricsGrid" style="display: none;">
+      <div class="metric-card">
+        <div class="metric-label">Agent Name</div>
+        <div class="metric-value" id="dispAgentName" style="font-size:18px;">-</div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px; font-weight: 600;" id="dispAgentId">ID: -</div>
+      </div>
+      <div class="metric-card highlight">
+        <div class="metric-label">Total Productive Hours</div>
+        <div class="metric-value" id="dispTotalHours">0h 00m</div>
+      </div>
+    </div>
+
+    <div class="table-container" id="agentTableContainer" style="display: none;">
+      <table id="agentDataTable">
+        <thead>
+          <tr>
+            <th>Date</th><th>Schedule</th><th>Login</th><th>Logout</th>
+            <th>Lunch Logged</th><th>Break Logged</th><th>Over Lunch</th><th>Over Break</th>
+            <th>Tardy</th><th>In-Shift Lost</th><th>Undertime</th><th>System Adj</th>
+            <th>Total Lost</th><th>Productive Hrs</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="agentTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= MANAGER VIEW ================= -->
+  <div id="managerView" class="tab-content">
+    <div class="filters-row" id="tourFiltersRow">
+      <div class="filter-group" style="min-width:220px;" id="tourDateRangePicker">
+        <label>Calendar Date Range Filter</label>
+        <div class="multi-select-btn" onclick="openDateRangeModal()">
+           <span id="dateRangePickerLabel">Select Date Range</span> <span>📅 ▼</span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>LOB</label>
+        <div class="multi-select-btn" id="btn_msLob" onclick="toggleMS('msLob', event)"><span>Select LOBs</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msLob">
+           <input type="text" class="ms-search-input" placeholder="Search LOB..." onkeyup="filterMSOptions('msLob', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msLob')">Select All</span><span onclick="msClear('msLob')">Clear</span></div>
+           <div id="listLob"></div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Manager</label>
+        <div class="multi-select-btn" id="btn_msMgr" onclick="toggleMS('msMgr', event)"><span>Select Managers</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msMgr">
+           <input type="text" class="ms-search-input" placeholder="Search manager..." onkeyup="filterMSOptions('msMgr', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msMgr')">Select All</span><span onclick="msClear('msMgr')">Clear</span></div>
+           <div id="listMgr"></div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Supervisor</label>
+        <div class="multi-select-btn" id="btn_msSup" onclick="toggleMS('msSup', event)"><span>Select Sups</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msSup">
+           <input type="text" class="ms-search-input" placeholder="Search sup..." onkeyup="filterMSOptions('msSup', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msSup')">Select All</span><span onclick="msClear('msSup')">Clear</span></div>
+           <div id="listSup"></div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Agent Name</label>
+        <div class="multi-select-btn" id="btn_msAgt" onclick="toggleMS('msAgt', event)"><span>Select Agents</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msAgt">
+           <input type="text" class="ms-search-input" placeholder="Search agent..." onkeyup="filterMSOptions('msAgt', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msAgt')">Select All</span><span onclick="msClear('msAgt')">Clear</span></div>
+           <div id="listAgt"></div>
+        </div>
+      </div>
+      <button class="clear-all-btn" onclick="hardResetFilters()">Clear Filters</button>
+    </div>
+
+    <div class="metrics-grid" id="tourKpiGrid">
+      <div class="metric-card"><div class="metric-label">Overall Show Rate</div><div class="metric-value" id="dashShowRate" style="color: var(--primary);">0%</div></div>
+      <div class="metric-card"><div class="metric-label">Scheduled Hours (-Lunch)</div><div class="metric-value" id="dashSchedHrs">0</div></div>
+      <div class="metric-card"><div class="metric-label">Total Productive Hours</div><div class="metric-value" id="dashProdHrs" style="color: var(--success);">0</div></div>
+      <div class="metric-card"><div class="metric-label">Total Lost Time</div><div class="metric-value" id="dashTotalLostHrs" style="color: var(--danger);">0</div></div>
+      <div class="metric-card"><div class="metric-label">In-Shift Lost Hours</div><div class="metric-value" id="dashInshiftLostHrs" style="color: var(--danger);">0</div></div>
+      <div class="metric-card"><div class="metric-label">Approved System Lost</div><div class="metric-value" id="dashApprSysLostHrs" style="color: var(--primary);">0</div></div>
+      <div class="metric-card"><div class="metric-label">Pending System Lost</div><div class="metric-value" id="dashPendSysLostHrs" style="color: var(--warning);">0</div></div>
+      <div class="metric-card"><div class="metric-label">Absenteeism (Lost / Sched)</div><div class="metric-value" id="dashAbsenteeism" style="color: var(--danger);">0%</div></div>
+      <div class="metric-card highlight"><div class="metric-label">Adherence (Prod / Sched)</div><div class="metric-value" id="dashAdherence">0%</div></div>
+    </div>
+    
+    <h3 style="margin: 0 0 10px 5px; font-size: 15px;">LOB Summary & KPI Breakdown</h3>
+    <div class="table-container" id="tourLobTableContainer"><table id="lobDataTable"><thead><tr><th>Line of Business</th><th>Show Rate</th><th>Sched Hrs</th><th>Absenteeism %</th><th>Tardy</th><th>Under Hrs</th><th>Inshift Lost</th><th>Appr Sys Lost</th><th>Pend Sys Lost</th><th>Productive Hrs</th><th>Adherence</th></tr></thead><tbody id="lobTableBody"></tbody></table></div>
+    <h3 style="margin: 0 0 10px 5px; font-size: 15px;">Supervisor & Agent Breakdown</h3>
+    <div class="table-container"><table id="mgrDataTable"><thead><tr><th>Name / Date</th><th>Show Rate</th><th>Sched Hrs</th><th>Absenteeism %</th><th>Tardy</th><th>Under Hrs</th><th>Inshift Lost</th><th>Appr Sys Lost</th><th>Pend Sys Lost</th><th>Productive Hrs</th><th>Adherence</th></tr></thead><tbody id="mgrTableBody"></tbody></table></div>
+  </div>
+
+  <!-- ================= L1 DISPUTE VIEW ================= -->
+  <div id="mgrDispView" class="tab-content">
+     <div class="filters-row">
+      <div class="filter-group" style="min-width:200px;">
+        <label>Calendar Date Range Filter</label>
+        <div class="multi-select-btn" onclick="openDateRangeModal()">
+           <span id="l1DateRangePickerLabel">Select Date Range</span> <span>📅 ▼</span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>LOB</label>
+        <div class="multi-select-btn" onclick="toggleMS('msL1Lob', event)" id="btn_msL1Lob"><span>Select LOBs</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msL1Lob">
+           <input type="text" class="ms-search-input" placeholder="Search LOB..." onkeyup="filterMSOptions('msL1Lob', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msL1Lob')">Select All</span><span onclick="msClear('msL1Lob')">Clear</span></div>
+           <div id="listL1Lob"></div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Agent Name</label>
+        <div class="multi-select-btn" onclick="toggleMS('msL1Agt', event)" id="btn_msL1Agt"><span>Select Agents</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msL1Agt">
+           <input type="text" class="ms-search-input" placeholder="Search agent..." onkeyup="filterMSOptions('msL1Agt', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msL1Agt')">Select All</span><span onclick="msClear('msL1Agt')">Clear</span></div>
+           <div id="listL1Agt"></div>
+        </div>
+      </div>
+      <button class="clear-all-btn" onclick="applyL1Filters(true)">Clear Filters</button>
+    </div>
+     <h3 style="margin:0 0 12px 5px; font-size:16px;">Level 1 Disputes Queue (Manager Review)</h3>
+     <div class="table-container">
+       <table>
+         <thead>
+           <tr><th>Date</th><th>Agent</th><th>LOB</th><th>Type</th><th>Duration</th><th>Reason</th><th>Proof</th><th>Status</th><th>Action</th></tr>
+         </thead>
+         <tbody id="mgrDispTableBody"></tbody>
+       </table>
+     </div>
+  </div>
+
+  <!-- ================= L2 DISPUTE VIEW ================= -->
+  <div id="wfmDispView" class="tab-content">
+     <div class="filters-row">
+      <div class="filter-group" style="min-width:200px;">
+        <label>Calendar Date Range Filter</label>
+        <div class="multi-select-btn" onclick="openDateRangeModal()">
+           <span id="l2DateRangePickerLabel">Select Date Range</span> <span>📅 ▼</span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>LOB</label>
+        <div class="multi-select-btn" onclick="toggleMS('msL2Lob', event)" id="btn_msL2Lob"><span>Select LOBs</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msL2Lob">
+           <input type="text" class="ms-search-input" placeholder="Search LOB..." onkeyup="filterMSOptions('msL2Lob', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msL2Lob')">Select All</span><span onclick="msClear('msL2Lob')">Clear</span></div>
+           <div id="listL2Lob"></div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Agent Name</label>
+        <div class="multi-select-btn" onclick="toggleMS('msL2Agt', event)" id="btn_msL2Agt"><span>Select Agents</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msL2Agt">
+           <input type="text" class="ms-search-input" placeholder="Search agent..." onkeyup="filterMSOptions('msL2Agt', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msL2Agt')">Select All</span><span onclick="msClear('msL2Agt')">Clear</span></div>
+           <div id="listL2Agt"></div>
+        </div>
+      </div>
+      <button class="clear-all-btn" onclick="applyL2Filters(true)">Clear Filters</button>
+    </div>
+     <h3 style="margin:0 0 12px 5px; font-size:16px;">Level 2 Disputes Queue (WFM Final Sign-Off)</h3>
+     <div class="table-container">
+       <table>
+         <thead>
+           <tr><th>Date</th><th>Agent</th><th>LOB</th><th>Type</th><th>Duration</th><th>Reason</th><th>Proof</th><th>Status</th><th>Action</th></tr>
+         </thead>
+         <tbody id="wfmDispTableBody"></tbody>
+       </table>
+     </div>
+  </div>
+
+  <!-- ================= DISPUTE TRACKER VIEW ================= -->
+  <div id="dispTrackerView" class="tab-content">
+     <div class="filters-row">
+      <div class="filter-group">
+        <label>LOB</label>
+        <div class="multi-select-btn" onclick="toggleMS('msTrkLob', event)" id="btn_msTrkLob"><span>Select LOBs</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msTrkLob">
+           <input type="text" class="ms-search-input" placeholder="Search LOB..." onkeyup="filterMSOptions('msTrkLob', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msTrkLob')">Select All</span><span onclick="msClear('msTrkLob')">Clear</span></div>
+           <div id="listTrkLob"></div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Agent Name</label>
+        <div class="multi-select-btn" onclick="toggleMS('msTrkAgt', event)" id="btn_msTrkAgt"><span>Select Agents</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msTrkAgt">
+           <input type="text" class="ms-search-input" placeholder="Search agent..." onkeyup="filterMSOptions('msTrkAgt', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msTrkAgt')">Select All</span><span onclick="msClear('msTrkAgt')">Clear</span></div>
+           <div id="listTrkAgt"></div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Final Status</label>
+        <div class="multi-select-btn" onclick="toggleMS('msTrkStatus', event)" id="btn_msTrkStatus"><span>Select Statuses</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msTrkStatus">
+           <div class="ms-controls"><span onclick="msSelectAll('msTrkStatus')">Select All</span><span onclick="msClear('msTrkStatus')">Clear</span></div>
+           <div id="listTrkStatus">
+             <div class="ms-item" data-val="approved"><input type="checkbox" value="Approved" checked onchange="handleMSChange('trkstatus', this)"> Approved</div>
+             <div class="ms-item" data-val="disapproved"><input type="checkbox" value="Disapproved" checked onchange="handleMSChange('trkstatus', this)"> Disapproved</div>
+             <div class="ms-item" data-val="pending manager"><input type="checkbox" value="Pending Manager" checked onchange="handleMSChange('trkstatus', this)"> Pending Manager</div>
+             <div class="ms-item" data-val="pending wfm"><input type="checkbox" value="Pending WFM" checked onchange="handleMSChange('trkstatus', this)"> Pending WFM</div>
+           </div>
+        </div>
+      </div>
+      <button class="clear-all-btn" onclick="applyTrackerFilters(true)">Clear Filters</button>
+    </div>
+     <h3 style="margin:0 0 12px 5px; font-size:16px;">Monday.com Dispute Status Tracker (Click Row for Audit Modal)</h3>
+     <div class="table-container">
+       <table>
+         <thead>
+           <tr><th>Date</th><th>Agent</th><th>LOB</th><th>Type</th><th>Duration</th><th>Reason</th><th>Agent Remarks</th><th>L1 Approver</th><th>L2 Approver</th><th>Proof</th><th>Final Status</th><th>Payout Status</th></tr>
+         </thead>
+         <tbody id="dispTrackerTableBody"></tbody>
+       </table>
+     </div>
+  </div>
+
+  <!-- ================= DONEZO STYLE RISK DASHBOARD VIEW ================= -->
+  <div id="riskDashboardView" class="tab-content">
+    <div class="risk-dashboard-header">
+      <div>
+        <h2 style="margin:0; font-size:22px; font-weight:800; color:var(--text);">Payroll Risk & Anomaly Workbench</h2>
+        <p style="margin:4px 0 0 0; font-size:12px; color:var(--text-muted);">Real-time cross-tab intelligence engine auditing punches, lunches, breaks, schedule mismatches, and productivity ceilings.</p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-approve" onclick="loadRiskDashboard()"><span style="margin-right:5px;">🔄</span> Live Re-Scan</button>
+      </div>
+    </div>
+
+    <div class="risk-cards-container">
+      <div class="risk-card active" onclick="selectRiskCategory('ALL', this)">
+        <div class="risk-card-badge rcb-active" id="rcBadge_ALL">0 Active</div>
+        <div class="risk-card-icon">🎯</div>
+        <div class="risk-card-title">All Identified Risks</div>
+        <div class="risk-card-desc">Scanned across all active LOBs.</div>
+        <div class="risk-card-count" id="rcCount_ALL">0</div>
+        <div class="risk-card-meta">AFFECTED AGENTS</div>
+      </div>
+      <div class="risk-card" onclick="selectRiskCategory('PAYROLL', this)">
+        <div class="risk-card-badge rcb-critical" id="rcBadge_PAYROLL">0 Critical</div>
+        <div class="risk-card-icon">💰</div>
+        <div class="risk-card-title">Payroll Risk & Overpayment</div>
+        <div class="risk-card-desc">Productivity overflows where credited hours exceed shift boundaries.</div>
+        <div class="risk-card-count" id="rcCount_PAYROLL">0</div>
+        <div class="risk-card-meta">AFFECTED AGENTS</div>
+      </div>
+      <div class="risk-card" onclick="selectRiskCategory('SCHEDULE', this)">
+        <div class="risk-card-badge rcb-warning" id="rcBadge_SCHEDULE">0 Active</div>
+        <div class="risk-card-icon">📅</div>
+        <div class="risk-card-title">Schedule Mismatches & OFF Work</div>
+        <div class="risk-card-desc">Shifts worked on scheduled OFF days or offset variances.</div>
+        <div class="risk-card-count" id="rcCount_SCHEDULE">0</div>
+        <div class="risk-card-meta">AFFECTED AGENTS</div>
+      </div>
+      <div class="risk-card" onclick="selectRiskCategory('PUNCH', this)">
+        <div class="risk-card-badge rcb-active" id="rcBadge_PUNCH">0 Active</div>
+        <div class="risk-card-icon">⏱️</div>
+        <div class="risk-card-title">Punch Discrepancies & Lost Time</div>
+        <div class="risk-card-desc">Shifts with missing logouts or extreme lost time variances.</div>
+        <div class="risk-card-count" id="rcCount_PUNCH">0</div>
+        <div class="risk-card-meta">AFFECTED AGENTS</div>
+      </div>
+      <div class="risk-card" onclick="selectRiskCategory('BREAKLUNCH', this)">
+        <div class="risk-card-badge rcb-critical" id="rcBadge_BREAKLUNCH">0 Critical</div>
+        <div class="risk-card-icon">🥪</div>
+        <div class="risk-card-title">Break & Lunch Corrupted Spans</div>
+        <div class="risk-card-desc">Multi-day corrupted break/lunch spans distorting deductions.</div>
+        <div class="risk-card-count" id="rcCount_BREAKLUNCH">0</div>
+        <div class="risk-card-meta">AFFECTED AGENTS</div>
+      </div>
+    </div>
+
+    <div class="filters-row" style="padding:12px 18px; margin-bottom:15px; display:flex; align-items:flex-end; gap:15px;">
+      <div class="filter-group" style="flex:1;">
+        <label>Resolution Status</label>
+        <select id="riskFltStatus" onchange="renderRiskSplitPane()">
+          <option value="ALL">All Risk Banners</option>
+          <option value="Unresolved" selected>Unresolved Only</option>
+          <option value="Resolved">Resolved Only</option>
+        </select>
+      </div>
+      <div class="filter-group" style="flex:1;">
+        <label>Date Filter</label>
+        <input type="date" id="riskFltDate" onchange="renderRiskSplitPane()" style="min-height:44px; padding:12px; margin-top:2px;">
+      </div>
+      <div class="filter-group" style="flex:2;">
+        <label>Search Agent</label>
+        <input type="text" id="riskSearchAgent" placeholder="Search by name..." onkeyup="renderRiskSplitPane()" style="min-height:44px; padding:12px; margin-top:2px;">
+      </div>
+      <button class="clear-all-btn" onclick="document.getElementById('riskFltDate').value=''; document.getElementById('riskSearchAgent').value=''; document.getElementById('riskFltStatus').value='Unresolved'; renderRiskSplitPane();">Clear</button>
+    </div>
+
+    <div class="risk-split-pane" id="riskSplitPane">
+      <div class="risk-left-pane">
+        <div class="risk-left-header" id="riskPaneCatTitle">All Risks</div>
+        <div class="risk-agent-list" id="riskAgentList">
+          <!-- Scrollable list of agents populated by JS -->
+        </div>
+      </div>
+      <div class="risk-right-pane">
+        <div class="risk-right-header">
+          <div>
+             <h3 style="margin:0; font-size:18px;" id="riskDetailAgentName">Select an Agent</h3>
+             <p style="margin:4px 0 0 0; font-size:12px; color:#94a3b8;" id="riskDetailAgentMeta">System ID: - | LOB: -</p>
+          </div>
+          <div style="font-size:11px; font-weight:800; background:rgba(255,255,255,0.15); padding:6px 12px; border-radius:12px; letter-spacing:0.5px;" id="riskDetailCount">0 AFFECTED DATES</div>
+        </div>
+        <div class="risk-details-content" id="riskDetailsContent">
+           <div style="text-align:center; padding:40px; color:var(--text-muted); font-size:14px; font-weight:500;">Select an agent from the left panel to view risk details.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= WFM ADMIN VIEW ================= -->
+  <div id="adminView" class="tab-content">
+     <div class="filters-row">
+      <div class="filter-group" style="min-width:200px;">
+        <label>Calendar Date Range Filter</label>
+        <div class="multi-select-btn" onclick="openDateRangeModal()">
+           <span id="adminDateRangePickerLabel">Select Date Range</span> <span>📅 ▼</span>
+        </div>
+      </div>
+       <div class="filter-group"><label>Filter Approval Status</label><select id="admFltStatus" onchange="renderAdminTable()"><option value="ALL">All Active Anomalies</option><option value="Pending" selected>Pending Review</option><option value="Approved">Approved</option><option value="Disapproved">Disapproved</option></select></div>
+       <div class="filter-group">
+        <label>LOB</label>
+        <div class="multi-select-btn" onclick="toggleMS('msAdminLob', event)" id="btn_msAdminLob"><span>Select LOBs</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msAdminLob">
+           <input type="text" class="ms-search-input" placeholder="Search LOB..." onkeyup="filterMSOptions('msAdminLob', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msAdminLob')">Select All</span><span onclick="msClear('msAdminLob')">Clear</span></div>
+           <div id="listAdminLob"></div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Agent Name</label>
+        <div class="multi-select-btn" onclick="toggleMS('msAdminAgt', event)" id="btn_msAdminAgt"><span>Select Agents</span> <span>▼</span></div>
+        <div class="multi-select-dropdown" id="msAdminAgt">
+           <input type="text" class="ms-search-input" placeholder="Search agent..." onkeyup="filterMSOptions('msAdminAgt', this.value)">
+           <div class="ms-controls"><span onclick="msSelectAll('msAdminAgt')">Select All</span><span onclick="msClear('msAdminAgt')">Clear</span></div>
+           <div id="listAdminAgt"></div>
+        </div>
+      </div>
+      <button class="clear-all-btn" onclick="applyAdminFilters(true)">Clear Filters</button>
+     </div>
+     <div class="table-container">
+       <table id="adminDataTable">
+         <thead>
+           <tr><th><input type="checkbox" id="bulkSelectAll" onchange="toggleBulkSelectAll(this)" style="width:16px; height:16px;"></th><th>Date</th><th>Agent</th><th>LOB</th><th>Sched</th><th>Login</th><th>Logout</th><th>Lost Hrs</th><th>Pending System</th><th>Status</th><th>Action</th></tr>
+         </thead>
+         <tbody id="adminTableBody"></tbody>
+       </table>
+     </div>
+  </div>
+
+  <div class="sticky-action-bar" id="bulkActionBar">
+     <div><strong id="bulkActionCount">0</strong> records selected for bulk WFM approval.</div>
+     <div style="display:flex; gap:10px;">
+        <input type="text" id="bulkActionRemarks" placeholder="Optional bulk remarks..." style="padding:10px; border:1px solid var(--border); border-radius:6px; font-size:12px; width:250px;">
+        <button class="btn-approve" onclick="executeSuperuserBulkApproval()">Approve All Selected</button>
+        <button class="clear-all-btn" onclick="cancelBulkAction()">Cancel</button>
+     </div>
+  </div>
+
+  <!-- ================= ADMIN TOOL VIEW ================= -->
+  <div id="adminToolView" class="tab-content">
+     <div class="admin-tool-card" id="tourPayrollLockCard">
+        <h3>Payroll Batch Lock & Export Engine</h3>
+        <p>Trigger dynamic payroll cutoff locking for approved, unpaid records. This stamps a unique Batch ID onto all approved items and records an audit log entry in the Payroll Batches sheet.</p>
+        <div class="tool-controls">
+           <div style="display:flex; flex-direction:column; gap:5px; flex:1; min-width:240px;">
+              <label style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Payroll Batch Label / Description</label>
+              <input type="text" id="lockBatchLabel" placeholder="e.g. July 16-31, 2026 Payroll Run">
+           </div>
+           <button class="btn-approve" style="padding:12px 20px; font-size:13px;" onclick="runPayrollLockProcess()">Lock & Export Payroll Batch</button>
+        </div>
+        <div id="payrollLockStatusMsg" style="margin-top:12px; font-weight:700; font-size:12px;"></div>
+     </div>
+
+     <div class="admin-tool-card" id="tourUserMgmtCard">
+        <h3>User Account Management</h3>
+        <p>Manage application access, create new user accounts, and reset user passwords. All credentials are synchronized with the external sheet database.</p>
+        
+        <div class="user-mgmt-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:15px;">
+           <div style="background:#f8fafc; padding:18px; border-radius:12px; border:1px solid var(--border);">
+              <h4 style="margin-top:0; margin-bottom:10px; font-size:13px;">Add New User</h4>
+              <div style="margin-bottom:8px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">USERNAME (@slbpos.com)</label><input type="text" id="nuUser" placeholder="username@slbpos.com"></div>
+              <div style="margin-bottom:8px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">INITIAL PASSWORD</label><input type="password" id="nuPass" placeholder="Enter password"></div>
+              <div style="margin-bottom:12px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">ROLE</label>
+                 <select id="nuRole" style="padding:10px;">
+                    <option value="User">User</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Admin">Admin</option>
+                 </select>
+              </div>
+              <button class="btn-approve" onclick="executeAddNewUser()" style="width:100%;">Create User Account</button>
+              <div id="nuMsg" style="margin-top:8px; font-size:12px; font-weight:700;"></div>
+           </div>
+
+           <div style="background:#f8fafc; padding:18px; border-radius:12px; border:1px solid var(--border); overflow-y:auto; max-height:280px; -webkit-overflow-scrolling:touch;">
+              <h4 style="margin-top:0; margin-bottom:10px; font-size:13px;">User Directory</h4>
+              <table style="width:100%; font-size:12px;">
+                 <thead><tr><th>Username</th><th>Role</th><th>Action</th></tr></thead>
+                 <tbody id="userListBody"></tbody>
+              </table>
+           </div>
+        </div>
+     </div>
+
+     <div class="admin-tool-card" id="autoAdjEngineCard" style="display:none;">
+        <h3>Short Lost Time Auto-Adjustment Engine</h3>
+        <p>Automatically evaluates individual gap instances below a configurable threshold (1 to 5 mins). Qualified instances are removed from lost hours and credited to productive hours in the <strong>Auto Adjusted Hours</strong> sheet.</p>
+        <div class="tool-controls">
+           <div style="display:flex; flex-direction:column; gap:5px; flex:1; min-width:180px;">
+              <label style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Auto-Adjust Threshold</label>
+              <select id="autoAdjThreshold" style="padding:10px;">
+                 <option value="1">1 Minute or Less</option>
+                 <option value="2">2 Minutes or Less</option>
+                 <option value="3">3 Minutes or Less</option>
+                 <option value="4">4 Minutes or Less</option>
+                 <option value="5" selected>5 Minutes or Less (Default)</option>
+              </select>
+           </div>
+           <button class="btn-approve" style="padding:12px 20px; font-size:13px;" onclick="runAutoAdjustProcess()">Run Auto-Adjustment Engine</button>
+        </div>
+        <div id="autoAdjStatusMsg" style="margin-top:12px; font-weight:700; font-size:12px;"></div>
+     </div>
+
+     <div class="admin-tool-card">
+        <h3>Consolidated Data Exporter</h3>
+        <p>Export full consolidated file records directly to CSV for payroll integration and offline reporting.</p>
+        <div class="tool-controls">
+           <button class="btn-export" onclick="exportConsolidatedCsv()">Download CSV Export</button>
+        </div>
+        <div id="exportStatusMsg" style="margin-top:12px; font-weight:700; font-size:12px;"></div>
+     </div>
+  </div>
+
+</div>
+
+<!-- ================= MODALS ================= -->
+
+<div id="dateRangeModal" class="modal" style="z-index: 2800;">
+  <div class="card" style="width: 100%; max-width: 480px; margin: auto; background: white; padding: 22px; border-radius: 16px;">
+    <h3 style="margin-top:0; font-size:16px; margin-bottom:15px; text-align:center;">Select Calendar Date Range</h3>
+    
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+       <button type="button" class="clear-all-btn" style="text-align:center;" onclick="applyDatePreset('FULL')">Full Coverage Window</button>
+       <button type="button" class="clear-all-btn" style="text-align:center;" onclick="applyDatePreset('CURRENT')">Current Pay Period</button>
+       <button type="button" class="clear-all-btn" style="text-align:center;" onclick="applyDatePreset('7DAYS')">Last 7 Days</button>
+       <button type="button" class="clear-all-btn" style="text-align:center;" onclick="applyDatePreset('CUSTOM')">Custom Range</button>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:18px; align-items:center;">
+       <div style="flex:1;"><label style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">START DATE</label><input type="date" id="drModalStart" style="padding:10px;"></div>
+       <span style="font-size:12px; font-weight:800; color:var(--text-muted); margin-top:14px;">TO</span>
+       <div style="flex:1;"><label style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">END DATE</label><input type="date" id="drModalEnd" style="padding:10px;"></div>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+       <button class="btn-approve" onclick="confirmDateRangeModal()">Apply Range</button>
+       <button class="btn-deny" onclick="closeDateRangeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="riskModal" class="modal" style="z-index: 2900;">
+  <div class="card" style="width: 100%; max-width: 450px; margin: auto; background: white; padding: 20px; border-radius: 14px;">
+    <h3 style="margin-top:0; font-size:16px;">Resolve Risk Banner Entry</h3>
+    <div style="margin-bottom:10px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">RISK TAG</label><input type="text" id="riskModalTag" readonly style="background:#f1f5f9;"></div>
+    <div style="margin-bottom:10px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">RESOLUTION STATUS</label>
+      <select id="riskModalStatus">
+        <option value="Resolved">Resolved</option>
+        <option value="Unresolved">Unresolved</option>
+      </select>
+    </div>
+    <div style="margin-bottom:12px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">RESOLUTION REMARKS</label><input type="text" id="riskModalRemarks" placeholder="Specify resolution reason or justification..."></div>
+    
+    <div style="display:flex; gap:8px;">
+       <button class="btn-approve" onclick="submitRiskResolution()">Save Status</button>
+       <button class="btn-deny" onclick="closeRiskModal()">Cancel</button>
+    </div>
+    <div id="riskModalMsg" style="margin-top:10px; font-size:12px; text-align:center; font-weight:600;"></div>
+  </div>
+</div>
+
+<div id="authModal" class="modal" style="align-items:flex-start; padding-top:60px; z-index: 3000;">
+  <div class="card" style="width: 100%; max-width: 400px; margin: 0 auto; background: white;">
+    <h2 style="margin-top:0; font-size:18px;">Emergency Override</h2>
+    <input type="text" id="authEmail" placeholder="Email" style="margin-bottom: 12px;">
+    <input type="password" id="authPass" placeholder="Password" style="margin-bottom: 12px;">
+    <button class="btn-approve" style="width: 100%;" onclick="attemptAdminLogin()">Secure Login</button>
+    <div id="authMsg" style="color: var(--danger); font-size: 12px; margin-top: 10px; font-weight: 600; text-align: center;"></div>
+  </div>
+</div>
+
+<div id="chgPassModal" class="modal" style="z-index: 3000;">
+  <div class="card" style="width: 100%; max-width: 400px; margin: auto; background: white; padding:20px; border-radius:14px;">
+    <h3 style="margin-top:0; font-size:16px;">Change Password</h3>
+    <div style="margin-bottom:10px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">CURRENT PASSWORD</label><input type="password" id="cpOld"></div>
+    <div style="margin-bottom:10px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">NEW PASSWORD</label><input type="password" id="cpNew"></div>
+    <div style="margin-bottom:12px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">CONFIRM NEW PASSWORD</label><input type="password" id="cpConfirm"></div>
+    <div style="display:flex; gap:8px;">
+       <button class="btn-approve" onclick="executeChangePassword()">Update</button>
+       <button class="btn-deny" onclick="closeChgPassModal()">Cancel</button>
+    </div>
+    <div id="cpMsg" style="margin-top:10px; font-size:12px; text-align:center; font-weight:600;"></div>
+  </div>
+</div>
+
+<div id="resetPassModal" class="modal" style="z-index: 3000;">
+  <div class="card" style="width: 100%; max-width: 400px; margin: auto; background: white; padding:20px; border-radius:14px;">
+    <h3 style="margin-top:0; font-size:16px;">Reset User Password</h3>
+    <div style="margin-bottom:10px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">TARGET USERNAME</label><input type="text" id="rpUser" readonly style="background:#f1f5f9;"></div>
+    <div style="margin-bottom:12px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">NEW PASSWORD</label><input type="password" id="rpNewPass" placeholder="Enter new password"></div>
+    <div style="display:flex; gap:8px;">
+       <button class="btn-approve" onclick="executeResetUserPassword()">Save</button>
+       <button class="btn-deny" onclick="closeResetPassModal()">Cancel</button>
+    </div>
+    <div id="rpMsg" style="margin-top:10px; font-size:12px; text-align:center; font-weight:600;"></div>
+  </div>
+</div>
+
+<div id="disputeModal" class="modal" style="z-index: 2500;">
+  <div class="card" style="width: 100%; max-width: 450px; margin: auto; background: white; padding: 20px; border-radius: 14px;">
+    <h3 style="margin-top:0; font-size:16px;" id="disputeModalTitle">File Shift Dispute</h3>
+    <div class="notice-box" id="dispNoticeBox">
+      ⚠️ <strong>Reminder:</strong> Disputes related to system issues without PC timestamps will be disqualified unless justified in remarks.
+    </div>
+    <div style="margin-bottom:10px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">DISPUTED GAP TYPE</label><input type="text" id="dispGapType" readonly style="background:#f1f5f9;"></div>
+    <div style="margin-bottom:10px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">DISPUTE DURATION (EDITABLE UP TO CAP)</label><input type="text" id="dispDuration" style="background:#ffffff;" onchange="validateDisputeDuration()"></div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:10px; font-weight:700; color:var(--text-muted);">REASON FOR DISPUTE</label>
+      <select id="dispReason" onchange="handleReasonChange()">
+        <option value="System Issue - Application/Tool Crash">System Issue - Application/Tool Crash</option>
+        <option value="System Issue - Unable to Toggle">System Issue - Unable to Toggle</option>
+        <option value="System Issue - Network/ISP Outage">System Issue - Network/ISP Outage</option>
+        <option value="System Issue - Hardware Failure">System Issue - Hardware Failure</option>
+        <option value="Incorrect Schedule">Incorrect Schedule</option>
+        <option value="Logout Not Captured">Logout Not Captured</option>
+      </select>
+    </div>
+    <div style="margin-bottom:10px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">REMARKS / JUSTIFICATION</label><input type="text" id="dispRemarks" placeholder="Enter justification..."></div>
+    <div style="margin-bottom:12px;"><label style="font-size:10px; font-weight:700; color:var(--text-muted);">PROOF SCREENSHOT</label><input type="file" id="dispFile" accept="image/*" style="font-size:11px;"></div>
+    
+    <div style="display:flex; gap:8px;">
+       <button class="btn-approve" onclick="submitDisputeForm()">Submit</button>
+       <button class="btn-deny" onclick="closeDisputeModal()">Cancel</button>
+    </div>
+    <div id="dispStatusMsg" style="margin-top:10px; font-size:12px; text-align:center; font-weight:600;"></div>
+  </div>
+</div>
+
+<div id="detailsModal" class="modal">
+  <div class="modal-content">
+    <span class="close-modal-btn" onclick="closeModal()">&times;</span>
+    <div class="panel panel-left">
+      <div class="modal-header">
+        <h2 id="modalDateTitle">Activity Timeline</h2>
+      </div>
+      <div class="modal-stats">
+        <div class="stat-box"><span>Schedule</span><strong id="modalSched">-</strong></div>
+        <div class="stat-box"><span>Tardy</span><strong id="modalLate" style="color:var(--warning);">-</strong></div>
+        <div class="stat-box"><span>Undertime</span><strong id="modalUnder" style="color:var(--danger);">-</strong></div>
+        <div class="stat-box"><span>Sys Adj</span><strong id="modalSys" style="color:var(--primary);">-</strong></div>
+        <div class="stat-box"><span>Status</span><div id="modalStatusWrapper">-</div></div>
+      </div>
+      <div class="modal-body">
+        <div id="modalLoading" style="text-align:center; padding:20px; font-weight:600; color:var(--text-muted);">Loading timeline...</div>
+        <ul class="timeline" id="timelineList"></ul>
+      </div>
+    </div>
+    
+    <div class="panel panel-right" id="adminRightPanel" style="display: none;">
+      <div class="admin-panel-header">
+        <h3 id="rightPanelTitle">System Lost Time Adjustments</h3>
+        <p id="rightPanelSub">Select anomalies to approve and adjust hours.</p>
+      </div>
+      <div class="admin-items-list" id="anomalyChecklist"></div>
+      
+      <div id="rightPanelActions">
+        <div class="calc-preview" id="liveCalcBox">
+           <div class="calc-box"><span>Current Prod</span><strong id="calcBase">0:00</strong></div>
+           <div class="calc-math">+</div>
+           <div class="calc-box"><span>Selected Adj</span><strong id="calcAdj" style="color:#60a5fa;">0:00</strong></div>
+           <div class="calc-math">➔</div>
+           <div class="calc-box"><span>Est. Productive</span><strong id="calcEst" style="color:#34d399;">0:00</strong></div>
+        </div>
+        <div class="admin-actions">
+           <input type="text" id="adminRemarks" class="remarks-input" placeholder="Add optional remarks or reason...">
+           <div class="action-btns">
+              <button class="btn-approve" id="btnRightApprove" onclick="submitBatchApproval('Approved')">Approve Selected</button>
+              <button class="btn-deny" id="btnRightDeny" onclick="submitBatchApproval('Disapproved')">Deny Selected</button>
+           </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="app-toast" id="appToast"></div>
+
+<script>
+  var SUPER_USER_EMAIL = "alngog.francisjoy@slbpos.com";
+  var globalAgentNames = [];
+  var allDashboardData = [];
+  var globalTrackerList = [];
+  var globalRiskList = [];
+  var filterState = { dateRange: null, lob: new Set(), mgr: new Set(), sup: new Set(), agt: new Set() };
+  var agentPayPeriodState = new Set();
+  var l1FilterState = { lob: new Set(), agt: new Set() };
+  var l2FilterState = { lob: new Set(), agt: new Set() };
+  var trkFilterState = { trklob: new Set(), trkagt: new Set(), trkstatus: new Set(['Approved', 'Disapproved', 'Pending Manager', 'Pending WFM']) };
+  var adminFilterState = { lob: new Set(), agt: new Set() };
+  var isAdmin = false;
+  var isSuperUser = false;
+  var userRole = "User";
+  var currentUser = { username: "", role: "User" };
+  var activeAnomalies = [];
+  var currentAdminTarget = {};
+  var currentDisputeContext = {};
+  var currentInspectionDispute = null;
+  var activeTargetRisk = null;
+  var datasetBounds = { minDate: null, maxDate: null };
+
+  var currentRiskCategory = 'ALL';
+  var selectedRiskAgentId = null;
+
+  var tourSteps = [];
+  var currentTourStepIndex = 0;
+
+  function buildTourStepsForRole(role) {
+    var steps = [
+      {
+        targetId: 'tourNavHeader',
+        tabId: 'agentView',
+        title: 'WFM Control Center Header',
+        body: 'Welcome! The top bar displays active navigation tabs, logged-in account badges, payroll coverage window, password update tool, and this Interactive Tour Guide.'
+      },
+      {
+        targetId: 'tourPayPeriodBox',
+        tabId: 'agentView',
+        title: 'Pay Period Selector',
+        body: 'Select any active 1–15 or 16–31 pay period. By default, it applies a 5-day lag window so agents can view current or upcoming payroll hours automatically.'
+      },
+      {
+        targetId: 'tourSearchWrapper',
+        tabId: 'agentView',
+        title: 'Agent Schedule & Time Lookup',
+        body: 'Type your agent name here to view daily shift schedules, login/logout times, tardiness, in-shift lost time, undertime, approved adjustments, and productive hours. Click on any row to open the timeline.'
+      }
+    ];
+
+    if (role === 'Manager' || role === 'Admin') {
+      steps.push(
+        {
+          targetId: 'tourFiltersRow',
+          tabId: 'managerView',
+          title: 'Interactive Multi-Select Filters',
+          body: 'Filter team metrics by LOB, Manager, Supervisor, or Agent. Selecting an option automatically narrows dependent filters to show relevant selections.'
+        },
+        {
+          targetId: 'tourDateRangePicker',
+          tabId: 'managerView',
+          title: 'Calendar Date Range Picker',
+          body: 'Click here to open the Calendar Date Modal. Choose quick presets (Full Coverage, Current Pay Period, Last 7 Days) or pick custom start/end dates.'
+        },
+        {
+          targetId: 'tourKpiGrid',
+          tabId: 'managerView',
+          title: 'Executive KPI Dashboard',
+          body: 'View team performance scorecards: Overall Show Rate, Total Productive Hours, Total Lost Time, In-Shift Lost Hours, Approved System Lost, and Pending System Lost.'
+        },
+        {
+          targetId: 'tourLobTableContainer',
+          tabId: 'managerView',
+          title: 'LOB Breakdown & Grand Total',
+          body: 'Analyze Show Rate, Absenteeism %, Tardy, Undertime, Lost Hours, and Adherence % grouped by Line of Business, complete with an aggregated GRAND TOTAL row.'
+        }
+      );
+    }
+
+    if (role === 'Admin' || role === 'Manager') {
+      steps.push(
+        {
+          targetId: 'tourUserMgmtCard',
+          tabId: 'adminToolView',
+          title: 'User Account Directory',
+          body: 'Manage system users, create new @slbpos.com accounts, and reset user passwords. All credentials sync directly with the external database.'
+        }
+      );
+    }
+
+    if (role === 'Admin') {
+      steps.push(
+        {
+          targetId: 'tourPayrollLockCard',
+          tabId: 'adminToolView',
+          title: 'Payroll Batch Lock Engine',
+          body: 'Lock and export approved, unpaid records into a stamped payroll batch for payout reconciliation.'
+        },
+        {
+          targetId: 'autoAdjEngineCard',
+          tabId: 'adminToolView',
+          title: 'Short Lost Time Auto-Adjustment Engine',
+          body: 'Automatically evaluate short gap instances (1 to 5 mins). Qualified gaps are credited to productive hours and recorded in the Auto Adjusted Hours sheet.'
+        }
+      );
+    }
+
+    return steps;
+  }
+
+  function startInteractiveTour() {
+    tourSteps = buildTourStepsForRole(userRole);
+    if (tourSteps.length === 0) return;
+    currentTourStepIndex = 0;
+    
+    document.getElementById('tourOverlay').style.display = 'block';
+    document.getElementById('tourCard').style.display = 'block';
+    
+    renderTourStep(currentTourStepIndex);
+  }
+
+  function renderTourStep(idx) {
+    if (idx < 0 || idx >= tourSteps.length) return;
+    var step = tourSteps[idx];
+
+    if (step.tabId && document.getElementById(step.tabId)) {
+      switchTab(step.tabId);
+    }
+
+    document.getElementById('tourStepBadge').innerText = "Step " + (idx + 1) + " of " + tourSteps.length;
+    document.getElementById('tourTitle').innerText = step.title;
+    document.getElementById('tourBody').innerText = step.body;
+
+    document.getElementById('btnTourPrev').style.display = (idx === 0) ? 'none' : 'inline-block';
+    document.getElementById('btnTourNext').innerText = (idx === tourSteps.length - 1) ? 'Finish' : 'Next';
+
+    var targetEl = document.getElementById(step.targetId) || document.getElementById('btn_dateRangePicker');
+    var spotlight = document.getElementById('tourSpotlight');
+    var card = document.getElementById('tourCard');
+
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      
+      setTimeout(function() {
+        var rect = targetEl.getBoundingClientRect();
+        spotlight.style.display = 'block';
+        spotlight.style.top = (rect.top - 6) + 'px';
+        spotlight.style.left = (rect.left - 6) + 'px';
+        spotlight.style.width = (rect.width + 12) + 'px';
+        spotlight.style.height = (rect.height + 12) + 'px';
+
+        var cardTop = rect.bottom + 15;
+        if (cardTop + 240 > window.innerHeight) {
+          cardTop = Math.max(10, rect.top - 250);
+        }
+        var cardLeft = Math.max(10, Math.min(window.innerWidth - 380, rect.left));
+
+        card.style.top = cardTop + 'px';
+        card.style.left = cardLeft + 'px';
+      }, 200);
+    } else {
+      spotlight.style.display = 'none';
+      card.style.top = '100px';
+      card.style.left = 'calc(50% - 180px)';
+    }
+  }
+
+  function navigateTourStep(direction) {
+    currentTourStepIndex += direction;
+    if (currentTourStepIndex >= tourSteps.length) {
+      endInteractiveTour();
+    } else {
+      renderTourStep(currentTourStepIndex);
+    }
+  }
+
+  function endInteractiveTour() {
+    document.getElementById('tourOverlay').style.display = 'none';
+    document.getElementById('tourSpotlight').style.display = 'none';
+    document.getElementById('tourCard').style.display = 'none';
+    localStorage.setItem('wfm_tour_completed', 'true');
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('appToast');
+    t.innerText = msg; t.style.display = 'block';
+    setTimeout(function() { t.style.display = 'none'; }, 3500);
+  }
+
+  function timeToDecimal(timeStr) {
+    if (!timeStr || timeStr === '-') return 0;
+    var p = timeStr.toString().replace('+','').split(':');
+    if (p.length < 2) return 0;
+    return parseInt(p[0], 10) + (parseInt(p[1], 10) / 60);
+  }
+
+  function getStatusHtml(status) {
+    var s = (status || "").toUpperCase();
+    if(s === 'ON-TIME') return `<span class="badge badge-success">On-Time</span>`;
+    if(s === 'LATE') return `<span class="badge badge-warning">Late</span>`;
+    if(s === 'ABSENT') return `<span class="badge badge-danger">Absent</span>`;
+    if(s === 'OFF') return `<span class="badge badge-neutral">OFF</span>`;
+    return `<span class="badge badge-neutral">${status || '-'}</span>`;
+  }
+
+  function getAppHtml(status) {
+    var s = (status || "");
+    if(s === 'Approved') return `<span class="badge badge-success">Approved</span>`;
+    if(s === 'Disapproved') return `<span class="badge badge-danger">Disapproved</span>`;
+    if(s === 'Pending') return `<span class="badge badge-warning">Pending</span>`;
+    return `<span class="badge badge-neutral">${s || '-'}</span>`;
+  }
+
+  function getBoardBadgeHtml(status) {
+    var s = (status || "");
+    if (s === 'Approved') return `<span class="board-badge board-approved">Approved</span>`;
+    if (s === 'Disapproved') return `<span class="board-badge board-disapproved">Disapproved</span>`;
+    if (s === 'Pending Manager') return `<span class="board-badge board-pending-mgr">Pending Mgr</span>`;
+    if (s === 'Pending WFM') return `<span class="board-badge board-pending-wfm">Pending WFM</span>`;
+    return `<span class="board-badge badge-neutral">${s || '-'}</span>`;
+  }
+
+  function getSeverityBadgeHtml(sev) {
+    var s = (sev || "").toUpperCase();
+    if (s === 'CRITICAL') return `<span class="risk-badge risk-critical">Critical</span>`;
+    if (s === 'HIGH') return `<span class="risk-badge risk-high">High</span>`;
+    if (s === 'MEDIUM') return `<span class="risk-badge risk-medium">Medium</span>`;
+    return `<span class="risk-badge risk-low">Low</span>`;
+  }
+
+  function openMobileDrawer() {
+    document.getElementById('mobileDrawer').classList.add('active');
+    document.getElementById('drawerOverlay').classList.add('active');
+  }
+  function closeMobileDrawer() {
+    document.getElementById('mobileDrawer').classList.remove('active');
+    document.getElementById('drawerOverlay').classList.remove('active');
+  }
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.filter-group')) {
+      document.querySelectorAll('.multi-select-dropdown').forEach(d => d.style.display = 'none');
+    }
+  });
+
+  function parseDateToMsLocal(dateStr) {
+    if (!dateStr) return 0;
+    var s = dateStr.toString().trim();
+    var d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      d.setHours(0,0,0,0);
+      return d.getTime();
+    }
+    
+    var parts = [];
+    if (s.indexOf('/') !== -1) {
+      parts = s.split('/');
+      if (parts.length === 3) {
+        var y = parseInt(parts[2], 10);
+        if (y < 100) y += 2000;
+        return new Date(y, parseInt(parts[0], 10) - 1, parseInt(parts[1], 10)).setHours(0,0,0,0);
+      }
+    } else if (s.indexOf('-') !== -1) {
+      parts = s.split('-');
+      if (parts.length === 3) {
+        var y = parseInt(parts[0], 10);
+        if (y < 100) y += 2000;
+        return new Date(y, parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)).setHours(0,0,0,0);
+      }
+    }
+    return 0;
+  }
+
+  function generatePayPeriods() {
+    var periods = [];
+    var today = new Date();
+    
+    var minDateObj = datasetBounds.minDate ? new Date(datasetBounds.minDate) : today;
+    var maxDateObj = datasetBounds.maxDate ? new Date(datasetBounds.maxDate) : today;
+
+    var startYear = minDateObj.getFullYear();
+    var startMonth = minDateObj.getMonth();
+    var endYear = maxDateObj.getFullYear();
+    var endMonth = maxDateObj.getMonth();
+
+    for (var y = endYear; y >= startYear; y--) {
+      var mStart = (y === endYear) ? endMonth : 11;
+      var mEnd = (y === startYear) ? startMonth : 0;
+      
+      for (var m = mStart; m >= mEnd; m--) {
+        var monthName = new Date(y, m, 1).toLocaleString('default', { month: 'short' });
+        var lastDay = new Date(y, m + 1, 0).getDate();
+
+        var p2Start = `${m + 1}/16/${y}`;
+        var p2End = `${m + 1}/${lastDay}/${y}`;
+        var p2Label = `${monthName} 16 - ${monthName} ${lastDay}, ${y}`;
+        periods.push({ label: p2Label, start: p2Start, end: p2End });
+
+        var p1Start = `${m + 1}/1/${y}`;
+        var p1End = `${m + 1}/15/${y}`;
+        var p1Label = `${monthName} 1 - ${monthName} 15, ${y}`;
+        periods.push({ label: p1Label, start: p1Start, end: p1End });
+      }
+    }
+
+    var con = document.getElementById('listAgentPayPeriods');
+    if (con) {
+       con.innerHTML = "";
+       agentPayPeriodState.clear();
+       periods.forEach(function(p, idx) {
+         var div = document.createElement('div'); div.className = 'ms-item';
+         var val = p.start + "|" + p.end;
+         div.setAttribute('data-val', p.label.toLowerCase());
+         var checked = "checked"; 
+         div.innerHTML = `<input type="checkbox" value="${val}" ${checked} onchange="handleAgentPayPeriodChange(this)"> ${p.label}`;
+         con.appendChild(div);
+         agentPayPeriodState.add(val);
+       });
+       updateAgentPayPeriodLabel();
+    }
+  }
+
+  function handleAgentPayPeriodChange(cb) {
+    if(cb.checked) agentPayPeriodState.add(cb.value);
+    else agentPayPeriodState.delete(cb.value);
+    updateAgentPayPeriodLabel();
+    
+    var currentSearchedAgent = document.getElementById('searchInput').value;
+    if (currentSearchedAgent && currentSearchedAgent.trim().length > 0) {
+      executeSearch(currentSearchedAgent);
+    }
+  }
+
+  function updateAgentPayPeriodLabel() {
+    var btn = document.getElementById('btn_msAgentPayPeriods');
+    if(!btn) return;
+    var labelSpan = btn.querySelector('span:first-child');
+    if(!labelSpan) return;
+    
+    var selected = agentPayPeriodState.size;
+    if (selected === 0) labelSpan.innerText = "0 Selected";
+    else if (selected === 1) {
+       var firstVal = Array.from(agentPayPeriodState)[0];
+       var items = document.getElementById('listAgentPayPeriods').querySelectorAll('input[type="checkbox"]');
+       var foundLabel = "1 Selected";
+       items.forEach(function(cb) { if(cb.value === firstVal) foundLabel = cb.nextSibling.textContent.trim(); });
+       labelSpan.innerText = foundLabel;
+    }
+    else labelSpan.innerText = selected + " Periods Selected";
+  }
+
+  function padZero(val) {
+    var s = val.toString();
+    return s.length === 1 ? "0" + s : s;
+  }
+
+  function openDateRangeModal() {
+    var ds = document.getElementById('drModalStart');
+    var de = document.getElementById('drModalEnd');
+    
+    if (filterState.dateRange) {
+      var sDate = new Date(filterState.dateRange.start);
+      var eDate = new Date(filterState.dateRange.end);
+      ds.value = sDate.getFullYear() + "-" + padZero(sDate.getMonth() + 1) + "-" + padZero(sDate.getDate());
+      de.value = eDate.getFullYear() + "-" + padZero(eDate.getMonth() + 1) + "-" + padZero(eDate.getDate());
+    }
+    document.getElementById('dateRangeModal').style.display = 'flex';
+  }
+
+  function closeDateRangeModal() {
+    document.getElementById('dateRangeModal').style.display = 'none';
+  }
+
+  function applyDatePreset(presetType) {
+    var ds = document.getElementById('drModalStart');
+    var de = document.getElementById('drModalEnd');
+    var today = new Date();
+
+    if (presetType === 'FULL') {
+      if (datasetBounds.minDate && datasetBounds.maxDate) {
+        var dsObj = new Date(datasetBounds.minDate);
+        var deObj = new Date(datasetBounds.maxDate);
+        ds.value = dsObj.getFullYear() + "-" + padZero(dsObj.getMonth() + 1) + "-" + padZero(dsObj.getDate());
+        de.value = deObj.getFullYear() + "-" + padZero(deObj.getMonth() + 1) + "-" + padZero(deObj.getDate());
+      }
+    } else if (presetType === 'CURRENT') {
+      var defaultPeriodStr = Array.from(agentPayPeriodState)[0];
+      if (defaultPeriodStr) {
+        var parts = defaultPeriodStr.split('|');
+        var pStartParts = parts[0].split('/');
+        var pEndParts = parts[1].split('/');
+        ds.value = pStartParts[2] + "-" + padZero(pStartParts[0]) + "-" + padZero(pStartParts[1]);
+        de.value = pEndParts[2] + "-" + padZero(pEndParts[0]) + "-" + padZero(pEndParts[1]);
+      }
+    } else if (presetType === '7DAYS') {
+      var past7 = new Date(today.getTime() - (7 * 86400000));
+      ds.value = past7.getFullYear() + "-" + padZero(past7.getMonth() + 1) + "-" + padZero(past7.getDate());
+      de.value = today.getFullYear() + "-" + padZero(today.getMonth() + 1) + "-" + padZero(today.getDate());
+    }
+  }
+
+  function confirmDateRangeModal() {
+    var dsVal = document.getElementById('drModalStart').value;
+    var deVal = document.getElementById('drModalEnd').value;
+
+    if (dsVal && deVal) {
+      var pStartParts = dsVal.split('-');
+      var pStart = new Date(pStartParts[0], pStartParts[1]-1, pStartParts[2]).setHours(0,0,0,0);
+      var pEndParts = deVal.split('-');
+      var pEnd = new Date(pEndParts[0], pEndParts[1]-1, pEndParts[2]).setHours(23,59,59,999);
+
+      filterState.dateRange = { start: pStart, end: pEnd };
+      updateDateRangePickerLabel(dsVal, deVal);
+      closeDateRangeModal();
+      
+      applyFilters();
+      applyL1Filters();
+      applyL2Filters();
+      applyAdminFilters();
+    } else {
+      showToast("Please select both Start Date and End Date.");
+    }
+  }
+
+  function updateDateRangePickerLabel(startIso, endIso) {
+    var sParts = startIso.split('-');
+    var eParts = endIso.split('-');
+    var sObj = new Date(sParts[0], sParts[1]-1, sParts[2]);
+    var eObj = new Date(eParts[0], eParts[1]-1, eParts[2]);
+
+    var sFmt = sObj.toLocaleString('default', { month: 'short' }) + " " + sObj.getDate() + ", " + sObj.getFullYear();
+    var eFmt = eObj.toLocaleString('default', { month: 'short' }) + " " + eObj.getDate() + ", " + eObj.getFullYear();
+    var str = sFmt + " - " + eFmt;
+
+    ['dateRangePickerLabel', 'l1DateRangePickerLabel', 'l2DateRangePickerLabel', 'adminDateRangePickerLabel'].forEach(id => {
+       var labelEl = document.getElementById(id);
+       if (labelEl) labelEl.innerText = str;
+    });
+  }
+
+  window.onload = function() {
+    var storedUser = localStorage.getItem('wfm_user');
+    if (storedUser) {
+      try {
+        var parsed = JSON.parse(storedUser);
+        userRole = parsed.role;
+        isSuperUser = (parsed.username.toLowerCase() === SUPER_USER_EMAIL.toLowerCase()) || !!parsed.isSuperUser;
+        currentUser = parsed;
+        setupUserPermissions(parsed.role, isSuperUser);
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        document.getElementById('currentUserBadge').innerText = parsed.username + " (" + parsed.role + ")";
+        document.getElementById('mCurrentUserBadge').innerText = parsed.username + " (" + parsed.role + ")";
+      } catch (err) {
+        localStorage.removeItem('wfm_user');
+      }
+    }
+
+    google.script.run.withSuccessHandler(function(data) {
+        document.getElementById('coverageBadge').innerText = "Coverage: " + data.coverage;
+        document.getElementById('mCoverageBadge').innerText = "Coverage: " + data.coverage;
+        globalAgentNames = data.names;
+        
+        if (data.bounds && data.bounds.min && data.bounds.max) {
+           datasetBounds.minDate = data.bounds.min;
+           datasetBounds.maxDate = data.bounds.max;
+           filterState.dateRange = { start: data.bounds.min, end: data.bounds.max };
+           var minD = new Date(data.bounds.min);
+           var maxD = new Date(data.bounds.max);
+           var startIso = minD.getFullYear() + "-" + padZero(minD.getMonth()+1) + "-" + padZero(minD.getDate());
+           var endIso = maxD.getFullYear() + "-" + padZero(maxD.getMonth()+1) + "-" + padZero(maxD.getDate());
+           updateDateRangePickerLabel(startIso, endIso);
+        } else {
+           filterState.dateRange = null;
+        }
+
+        generatePayPeriods();
+
+        google.script.run.withSuccessHandler(function(res) {
+          allDashboardData = res.data || [];
+          hardResetFilters(); 
+          applyAdminFilters(true);
+          if (!localStorage.getItem('wfm_tour_completed') && storedUser) {
+            setTimeout(startInteractiveTour, 1000);
+          }
+        }).getAllDashboardData();
+    }).getDashboardInitData();
+  };
+
+  function setupUserPermissions(role, isSuper) {
+    ['agentNavTab', 'managerNavTab', 'mgrDispNavTab', 'wfmDispNavTab', 'dispTrackerNavTab', 'riskNavTab', 'adminNavTab', 'adminToolNavTab'].forEach(id => {
+      var el = document.getElementById(id); if (el) el.style.display = 'none';
+    });
+    ['mAgentNavTab', 'mManagerNavTab', 'mMgrDispNavTab', 'mWfmDispNavTab', 'mDispTrackerNavTab', 'mRiskNavTab', 'mAdminNavTab', 'mAdminToolNavTab'].forEach(id => {
+      var el = document.getElementById(id); if (el) el.style.display = 'none';
+    });
+    
+    document.getElementById('autoAdjEngineCard').style.display = 'none';
+    var roleSelect = document.getElementById('nuRole');
+
+    if (role === 'Admin' || isSuper) {
+      isAdmin = true;
+      ['agentNavTab', 'managerNavTab', 'mgrDispNavTab', 'wfmDispNavTab', 'dispTrackerNavTab', 'riskNavTab', 'adminNavTab', 'adminToolNavTab'].forEach(id => {
+        var el = document.getElementById(id); if (el) el.style.display = 'block';
+      });
+      ['mAgentNavTab', 'mManagerNavTab', 'mMgrDispNavTab', 'mWfmDispNavTab', 'mDispTrackerNavTab', 'mRiskNavTab', 'mAdminNavTab', 'mAdminToolNavTab'].forEach(id => {
+        var el = document.getElementById(id); if (el) el.style.display = 'block';
+      });
+      document.getElementById('autoAdjEngineCard').style.display = 'block';
+      
+      if (roleSelect) {
+        roleSelect.disabled = false;
+        roleSelect.value = "User";
+      }
+
+      switchTab('agentView', document.getElementById('agentNavTab'));
+      loadUserDirectory();
+    } else if (role === 'Manager') {
+      ['agentNavTab', 'managerNavTab', 'mgrDispNavTab', 'dispTrackerNavTab', 'adminToolNavTab'].forEach(id => {
+        var el = document.getElementById(id); if (el) el.style.display = 'block';
+      });
+      ['mAgentNavTab', 'mManagerNavTab', 'mMgrDispNavTab', 'mDispTrackerNavTab', 'mAdminToolNavTab'].forEach(id => {
+        var el = document.getElementById(id); if (el) el.style.display = 'block';
+      });
+      
+      if (roleSelect) {
+        roleSelect.value = "User";
+        roleSelect.disabled = true;
+      }
+
+      switchTab('managerView', document.getElementById('managerNavTab'));
+      loadUserDirectory();
+    } else {
+      document.getElementById('agentNavTab').style.display = 'block';
+      document.getElementById('mAgentNavTab').style.display = 'block';
+      document.getElementById('dispTrackerNavTab').style.display = 'block';
+      document.getElementById('mDispTrackerNavTab').style.display = 'block';
+      switchTab('agentView', document.getElementById('agentNavTab'));
+    }
+  }
+
+  function executeMainLogin() {
+    var u = document.getElementById('mainLoginUser').value;
+    var p = document.getElementById('mainLoginPass').value;
+    var btn = document.getElementById('mainLoginBtn');
+    var msg = document.getElementById('mainLoginMsg');
+    
+    if (!u || !p) { msg.innerText = "Please enter username and password."; return; }
+    btn.innerText = "Authenticating..."; btn.disabled = true; msg.innerText = "";
+    
+    google.script.run.withSuccessHandler(function(res) {
+      btn.innerText = "Login"; btn.disabled = false;
+      
+      if (res.success) {
+        userRole = res.role;
+        isSuperUser = !!res.isSuperUser || (res.username.toLowerCase() === SUPER_USER_EMAIL.toLowerCase());
+        currentUser = { role: res.role, username: res.username, isSuperUser: isSuperUser };
+        localStorage.setItem('wfm_user', JSON.stringify(currentUser));
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        document.getElementById('currentUserBadge').innerText = res.username + " (" + res.role + ")";
+        document.getElementById('mCurrentUserBadge').innerText = res.username + " (" + res.role + ")";
+        setupUserPermissions(res.role, isSuperUser);
+
+        if (!localStorage.getItem('wfm_tour_completed')) {
+          setTimeout(startInteractiveTour, 1000);
+        }
+      } else {
+        msg.innerText = res.message;
+      }
+    }).withFailureHandler(function(err) {
+      btn.innerText = "Login"; btn.disabled = false;
+      msg.innerText = "Error: " + (err.message || "Failed to authenticate.");
+    }).authenticateUser(u, p);
+  }
+
+  function executeLogout() {
+    localStorage.removeItem('wfm_user');
+    isAdmin = false;
+    isSuperUser = false;
+    userRole = "User";
+    currentUser = { username: "", role: "User" };
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('mainLoginUser').value = "";
+    document.getElementById('mainLoginPass').value = "";
+    document.getElementById('mainLoginMsg').innerText = "";
+  }
+
+  function openChgPassModal() {
+    document.getElementById('cpOld').value = "";
+    document.getElementById('cpNew').value = "";
+    document.getElementById('cpConfirm').value = "";
+    document.getElementById('cpMsg').innerText = "";
+    document.getElementById('chgPassModal').style.display = "flex";
+  }
+  function closeChgPassModal() { document.getElementById('chgPassModal').style.display = "none"; }
+
+  function executeChangePassword() {
+    var oldP = document.getElementById('cpOld').value;
+    var newP = document.getElementById('cpNew').value;
+    var conP = document.getElementById('cpConfirm').value;
+    var msg = document.getElementById('cpMsg');
+
+    if (!oldP || !newP || !conP) { msg.style.color = "var(--danger)"; msg.innerText = "Please fill in all fields."; return; }
+    if (newP !== conP) { msg.style.color = "var(--danger)"; msg.innerText = "New passwords do not match."; return; }
+
+    msg.style.color = "var(--primary)"; msg.innerText = "Updating password...";
+    google.script.run.withSuccessHandler(function(res) {
+      if (res.success) {
+        msg.style.color = "var(--success)"; msg.innerText = res.message;
+        setTimeout(closeChgPassModal, 1500);
+      } else {
+        msg.style.color = "var(--danger)"; msg.innerText = res.message;
+      }
+    }).changeUserPassword(currentUser.username, oldP, newP);
+  }
+
+  function executeAddNewUser() {
+    var nu = document.getElementById('nuUser').value;
+    var np = document.getElementById('nuPass').value;
+    var nr = document.getElementById('nuRole').value;
+    var msg = document.getElementById('nuMsg');
+
+    if (!nu || !np || !nr) { msg.style.color = "var(--danger)"; msg.innerText = "Please fill in all fields."; return; }
+
+    msg.style.color = "var(--primary)"; msg.innerText = "Creating user account...";
+    google.script.run.withSuccessHandler(function(res) {
+      if (res.success) {
+        msg.style.color = "var(--success)"; msg.innerText = res.message;
+        document.getElementById('nuUser').value = "";
+        document.getElementById('nuPass').value = "";
+        loadUserDirectory();
+      } else {
+        msg.style.color = "var(--danger)"; msg.innerText = res.message;
+      }
+    }).addNewUser(nu, np, nr);
+  }
+
+  function loadUserDirectory() {
+    google.script.run.withSuccessHandler(function(res) {
+      var tbody = document.getElementById('userListBody');
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      if (res.success && res.users.length > 0) {
+        res.users.forEach(function(u) {
+          var tr = document.createElement('tr');
+          tr.innerHTML = `<td><strong>${u.username}</strong></td><td><span class="badge badge-neutral">${u.role}</span></td><td><button style="background:var(--primary); color:white; border:none; padding:4px 8px; border-radius:4px; font-weight:600; cursor:pointer; font-size:11px;" onclick="openResetPassModal('${u.username}')">Reset Pass</button></td>`;
+          tbody.appendChild(tr);
+        });
+      } else {
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">No users found.</td></tr>`;
+      }
+    }).getUsersList();
+  }
+
+  var targetResetUser = "";
+  function openResetPassModal(uName) {
+    targetResetUser = uName;
+    document.getElementById('rpUser').value = uName;
+    document.getElementById('rpNewPass').value = "";
+    document.getElementById('rpMsg').innerText = "";
+    document.getElementById('resetPassModal').style.display = "flex";
+  }
+  function closeResetPassModal() { document.getElementById('resetPassModal').style.display = "none"; }
+
+  function executeResetUserPassword() {
+    var newP = document.getElementById('rpNewPass').value;
+    var msg = document.getElementById('rpMsg');
+
+    if (!newP) { msg.style.color = "var(--danger)"; msg.innerText = "Please enter new password."; return; }
+
+    msg.style.color = "var(--primary)"; msg.innerText = "Resetting password...";
+    google.script.run.withSuccessHandler(function(res) {
+      if (res.success) {
+        msg.style.color = "var(--success)"; msg.innerText = res.message;
+        setTimeout(closeResetPassModal, 1500);
+      } else {
+        msg.style.color = "var(--danger)"; msg.innerText = res.message;
+      }
+    }).resetUserPassword(targetResetUser, newP);
+  }
+
+  function switchTab(tabId, btnElement) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.drawer-tab').forEach(el => el.classList.remove('active'));
+    
+    document.getElementById(tabId).classList.add('active');
+    if (btnElement) btnElement.classList.add('active');
+
+    if(tabId === 'adminView') applyAdminFilters(false);
+    if(tabId === 'mgrDispView') loadManagerDisputes();
+    if(tabId === 'wfmDispView') loadWfmDisputes();
+    if(tabId === 'dispTrackerView') loadDisputeTracker();
+    if(tabId === 'riskDashboardView') loadRiskDashboard();
+  }
+
+  function updateMSButtonLabel(dropdownId) {
+    var typeKey = dropdownId.replace(/msL1|msL2|msTrk|msAdmin|ms/,'').toLowerCase();
+    
+    var stateSet = filterState[typeKey];
+    if (dropdownId.startsWith('msL1')) { stateSet = l1FilterState[typeKey]; }
+    if (dropdownId.startsWith('msL2')) { stateSet = l2FilterState[typeKey]; }
+    if (dropdownId.startsWith('msTrk')) { stateSet = trkFilterState[typeKey]; }
+    if (dropdownId.startsWith('msAdmin')) { stateSet = adminFilterState[typeKey]; }
+
+    var btn = document.getElementById('btn_' + dropdownId);
+    if (!btn) return;
+
+    var listId = dropdownId.replace(/^ms/, 'list');
+    var container = document.getElementById(listId);
+    if (!container) return;
+    
+    var total = container.querySelectorAll('input[type="checkbox"]').length;
+    var selected = stateSet ? stateSet.size : 0;
+
+    var labelSpan = btn.querySelector('span:first-child');
+    if (!labelSpan) return;
+
+    var labelName = typeKey === 'lob' || typeKey === 'trklob' ? 'LOB' : (typeKey === 'mgr' ? 'Manager' : (typeKey === 'sup' ? 'Supervisor' : (typeKey === 'trkstatus' ? 'Status' : 'Agent')));
+
+    if (selected === 0) {
+      labelSpan.innerText = "0 " + labelName + "s Selected";
+    } else if (selected === total && total > 0) {
+      labelSpan.innerText = "All " + labelName + "s (" + total + ")";
+    } else if (selected === 1) {
+      var firstVal = Array.from(stateSet)[0];
+      labelSpan.innerText = firstVal;
+    } else {
+      labelSpan.innerText = selected + " " + labelName + "s Selected";
+    }
+  }
+
+  function populateMultiSelects() {
+    var l=new Set(), m=new Set(), s=new Set(), a=new Set();
+
+    var currentFilteredData = allDashboardData;
+    if (filterState.dateRange) {
+      currentFilteredData = allDashboardData.filter(row => {
+        if (!row.date) return false;
+        var rMs = parseDateToMsLocal(row.date);
+        return rMs >= filterState.dateRange.start && rMs <= filterState.dateRange.end;
+      });
+    }
+
+    currentFilteredData.forEach(function(row) {
+      if(row.lob) l.add(row.lob);
+      if(row.manager) m.add(row.manager);
+      if(row.supervisor) s.add(row.supervisor);
+      if(row.agentName) a.add(row.agentName);
+    });
+
+    buildMS('listLob', Array.from(l).sort(), 'lob');
+    buildMS('listMgr', Array.from(m).sort(), 'mgr');
+    buildMS('listSup', Array.from(s).sort(), 'sup');
+    buildMS('listAgt', Array.from(a).sort(), 'agt');
+  }
+
+  function buildMS(containerId, arr, typeKey) {
+    var con = document.getElementById(containerId); 
+    if(!con) return;
+    con.innerHTML = "";
+    
+    var targetState = filterState[typeKey];
+    if (containerId.startsWith('listL1')) { targetState = l1FilterState[typeKey]; }
+    else if (containerId.startsWith('listL2')) { targetState = l2FilterState[typeKey]; }
+    else if (containerId.startsWith('listTrk')) { targetState = trkFilterState[typeKey]; }
+    else if (containerId.startsWith('listAdmin')) { targetState = adminFilterState[typeKey]; }
+
+    if (targetState) targetState.clear();
+    
+    arr.forEach(function(item) {
+      var div = document.createElement('div'); div.className = 'ms-item';
+      div.setAttribute('data-val', item.toString().toLowerCase());
+      div.innerHTML = `<input type="checkbox" value="${item}" checked onchange="handleMSChange('${typeKey}', this)"> ${item}`;
+      con.appendChild(div);
+      if (targetState) targetState.add(item);
+    });
+
+    var prefix = 'ms';
+    if (containerId.startsWith('listL1')) prefix = 'msL1';
+    if (containerId.startsWith('listL2')) prefix = 'msL2';
+    if (containerId.startsWith('listTrk')) prefix = 'msTrk';
+    if (containerId.startsWith('listAdmin')) prefix = 'msAdmin';
+
+    var dropdownId = prefix + typeKey.charAt(0).toUpperCase() + typeKey.slice(1);
+    updateMSButtonLabel(dropdownId);
+  }
+
+  function toggleMS(id, e) {
+    if (e) e.stopPropagation();
+    var el = document.getElementById(id);
+    var isVis = el.style.display === 'block';
+    document.querySelectorAll('.multi-select-dropdown').forEach(d => d.style.display='none');
+    if(!isVis) el.style.display = 'block';
+  }
+
+  function filterMSOptions(dropdownId, query) {
+    var cleanQ = query.toLowerCase().trim();
+    var listId = dropdownId.replace(/^ms/, 'list');
+    var container = document.getElementById(listId);
+    if (!container) return;
+
+    var items = container.querySelectorAll('.ms-item');
+    items.forEach(function(item) {
+      var val = item.getAttribute('data-val') || "";
+      if (val.includes(cleanQ)) {
+        item.style.display = 'flex';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  }
+
+  function handleMSChange(typeKey, cb) {
+    var elId = cb.closest('.multi-select-dropdown').id;
+    
+    if (elId.startsWith('msL1')) {
+      if(cb.checked) l1FilterState[typeKey].add(cb.value); else l1FilterState[typeKey].delete(cb.value);
+      updateMSButtonLabel(elId); applyL1Filters(); return;
+    }
+    if (elId.startsWith('msL2')) {
+      if(cb.checked) l2FilterState[typeKey].add(cb.value); else l2FilterState[typeKey].delete(cb.value);
+      updateMSButtonLabel(elId); applyL2Filters(); return;
+    }
+    if (elId.startsWith('msTrk')) {
+      var keyName = elId === 'msTrkLob' ? 'trklob' : (elId === 'msTrkAgt' ? 'trkagt' : 'trkstatus');
+      if(cb.checked) trkFilterState[keyName].add(cb.value); else trkFilterState[keyName].delete(cb.value);
+      updateMSButtonLabel(elId); applyTrackerFilters(); return;
+    }
+    if (elId.startsWith('msAdmin')) {
+      if(cb.checked) adminFilterState[typeKey].add(cb.value); else adminFilterState[typeKey].delete(cb.value);
+      updateMSButtonLabel(elId); applyAdminFilters(); return;
+    }
+
+    if(cb.checked) filterState[typeKey].add(cb.value);
+    else filterState[typeKey].delete(cb.value);
+    
+    var dropdownId = 'ms' + typeKey.charAt(0).toUpperCase() + typeKey.slice(1);
+    updateMSButtonLabel(dropdownId);
+    
+    updateCascadingFilters(typeKey);
+    applyFilters();
+  }
+
+  function updateCascadingFilters(triggeredKey) {
+    var filtered = allDashboardData.filter(function(row) {
+      if (filterState.dateRange && row.date) {
+        var rMs = parseDateToMsLocal(row.date);
+        if (rMs < filterState.dateRange.start || rMs > filterState.dateRange.end) return false;
+      }
+      if (!filterState.lob.has(row.lob)) return false;
+      if (!filterState.mgr.has(row.manager)) return false;
+      if (!filterState.sup.has(row.supervisor)) return false;
+      return true;
+    });
+
+    var l = new Set(), m = new Set(), s = new Set(), a = new Set();
+    filtered.forEach(row => {
+      if (row.lob) l.add(row.lob);
+      if (row.manager) m.add(row.manager);
+      if (row.supervisor) s.add(row.supervisor);
+      if (row.agentName) a.add(row.agentName);
+    });
+
+    if (triggeredKey === 'lob') {
+      rebuildDropdownPreserving('listMgr', Array.from(m).sort(), 'mgr');
+      rebuildDropdownPreserving('listSup', Array.from(s).sort(), 'sup');
+      rebuildDropdownPreserving('listAgt', Array.from(a).sort(), 'agt');
+    } else if (triggeredKey === 'mgr') {
+      rebuildDropdownPreserving('listSup', Array.from(s).sort(), 'sup');
+      rebuildDropdownPreserving('listAgt', Array.from(a).sort(), 'agt');
+    } else if (triggeredKey === 'sup') {
+      rebuildDropdownPreserving('listAgt', Array.from(a).sort(), 'agt');
+    }
+  }
+
+  function rebuildDropdownPreserving(containerId, availableArr, typeKey) {
+    var con = document.getElementById(containerId); 
+    if(!con) return;
+    con.innerHTML = "";
+    filterState[typeKey].clear();
+    availableArr.forEach(function(item) {
+      var div = document.createElement('div'); div.className = 'ms-item';
+      div.setAttribute('data-val', item.toString().toLowerCase());
+      div.innerHTML = `<input type="checkbox" value="${item}" checked onchange="handleMSChange('${typeKey}', this)"> ${item}`;
+      con.appendChild(div);
+      filterState[typeKey].add(item);
+    });
+
+    var dropdownId = 'ms' + typeKey.charAt(0).toUpperCase() + typeKey.slice(1);
+    updateMSButtonLabel(dropdownId);
+  }
+
+  function msSelectAll(id) {
+    if (id === 'msAgentPayPeriods') {
+      var cbs = document.getElementById('listAgentPayPeriods').querySelectorAll('input[type="checkbox"]');
+      cbs.forEach(cb => { cb.checked = true; agentPayPeriodState.add(cb.value); });
+      updateAgentPayPeriodLabel();
+      var currentSearchedAgent = document.getElementById('searchInput').value;
+      if (currentSearchedAgent && currentSearchedAgent.trim().length > 0) executeSearch(currentSearchedAgent);
+      return;
+    }
+
+    var typeKey = id.replace(/msL1|msL2|msTrk|msAdmin|ms/,'').toLowerCase();
+    var targetState = filterState[typeKey];
+    if (id.startsWith('msL1')) targetState = l1FilterState[typeKey];
+    if (id.startsWith('msL2')) targetState = l2FilterState[typeKey];
+    if (id.startsWith('msTrk')) {
+      var keyName = id === 'msTrkLob' ? 'trklob' : (id === 'msTrkAgt' ? 'trkagt' : 'trkstatus');
+      targetState = trkFilterState[keyName];
+    }
+    if (id.startsWith('msAdmin')) targetState = adminFilterState[typeKey];
+
+    var listId = id.replace(/^ms/, 'list');
+    var container = document.getElementById(listId);
+    if (container) {
+      var cbs = container.querySelectorAll('input[type="checkbox"]');
+      cbs.forEach(cb => { cb.checked = true; if(targetState) targetState.add(cb.value); });
+    }
+    updateMSButtonLabel(id);
+    
+    if (id.startsWith('msL1')) applyL1Filters();
+    else if (id.startsWith('msL2')) applyL2Filters();
+    else if (id.startsWith('msTrk')) applyTrackerFilters();
+    else if (id.startsWith('msAdmin')) applyAdminFilters();
+    else { updateCascadingFilters(typeKey); applyFilters(); }
+  }
+
+  function msClear(id) {
+    if (id === 'msAgentPayPeriods') {
+      var cbs = document.getElementById('listAgentPayPeriods').querySelectorAll('input[type="checkbox"]');
+      cbs.forEach(cb => { cb.checked = false; agentPayPeriodState.delete(cb.value); });
+      updateAgentPayPeriodLabel();
+      var currentSearchedAgent = document.getElementById('searchInput').value;
+      if (currentSearchedAgent && currentSearchedAgent.trim().length > 0) executeSearch(currentSearchedAgent);
+      return;
+    }
+
+    var typeKey = id.replace(/msL1|msL2|msTrk|msAdmin|ms/,'').toLowerCase();
+    var targetState = filterState[typeKey];
+    if (id.startsWith('msL1')) targetState = l1FilterState[typeKey];
+    if (id.startsWith('msL2')) targetState = l2FilterState[typeKey];
+    if (id.startsWith('msTrk')) {
+      var keyName = id === 'msTrkLob' ? 'trklob' : (id === 'msTrkAgt' ? 'trkagt' : 'trkstatus');
+      targetState = trkFilterState[keyName];
+    }
+    if (id.startsWith('msAdmin')) targetState = adminFilterState[typeKey];
+
+    var listId = id.replace(/^ms/, 'list');
+    var container = document.getElementById(listId);
+    if (container) {
+      var cbs = container.querySelectorAll('input[type="checkbox"]');
+      cbs.forEach(cb => { cb.checked = false; if(targetState) targetState.delete(cb.value); });
+    }
+    updateMSButtonLabel(id);
+    
+    if (id.startsWith('msL1')) applyL1Filters();
+    else if (id.startsWith('msL2')) applyL2Filters();
+    else if (id.startsWith('msTrk')) applyTrackerFilters();
+    else if (id.startsWith('msAdmin')) applyAdminFilters();
+    else { updateCascadingFilters(typeKey); applyFilters(); }
+  }
+
+  function hardResetFilters() {
+    filterState.lob.clear();
+    filterState.mgr.clear();
+    filterState.sup.clear();
+    filterState.agt.clear();
+    populateMultiSelects(); 
+    applyFilters();
+  }
+
+  function applyFilters() {
+    if (allDashboardData.length === 0) return;
+
+    var filtered = allDashboardData.filter(function(row) {
+      if (filterState.dateRange && row.date) {
+        var rMs = parseDateToMsLocal(row.date);
+        if (rMs < filterState.dateRange.start || rMs > filterState.dateRange.end) return false;
+      }
+      if (!filterState.lob.has(row.lob)) return false;
+      if (!filterState.mgr.has(row.manager)) return false;
+      if (!filterState.sup.has(row.supervisor)) return false;
+      if (!filterState.agt.has(row.agentName)) return false;
+      return true;
+    });
+
+    renderManagerTables(filtered);
+  }
+
+  var inputEl = document.getElementById("searchInput");
+  inputEl.addEventListener("input", function(e) {
+    var a, b, val = this.value; closeAllLists(); if (!val) return false;
+    a = document.getElementById("autocompleteList"); a.style.display = "block";
+    var count = 0;
+    for (var i = 0; i < globalAgentNames.length; i++) {
+      if (globalAgentNames[i].toLowerCase().includes(val.toLowerCase()) && count < 10) {
+        b = document.createElement("DIV");
+        var matchIndex = globalAgentNames[i].toLowerCase().indexOf(val.toLowerCase());
+        b.innerHTML = globalAgentNames[i].substring(0, matchIndex) + "<strong>" + globalAgentNames[i].substring(matchIndex, matchIndex + val.length) + "</strong>" + globalAgentNames[i].substring(matchIndex + val.length);
+        b.innerHTML += "<input type='hidden' value='" + globalAgentNames[i] + "'>";
+        b.addEventListener("click", function(e) {
+          inputEl.value = this.getElementsByTagName("input")[0].value;
+          closeAllLists(); executeSearch(inputEl.value);
+        });
+        a.appendChild(b); count++;
+      }
+    }
+  });
+  inputEl.addEventListener("keyup", function(e) {
+    if (e.key === "Enter" && this.value.trim().toLowerCase() === "administrator") {
+      document.getElementById('authModal').style.display = "flex"; this.value = ""; closeAllLists();
+    } else if (e.key === "Enter") {
+      closeAllLists(); executeSearch(this.value);
+    }
+  });
+
+  function closeAllLists(elmnt) {
+    var x = document.getElementsByClassName("autocomplete-items");
+    for (var i = 0; i < x.length; i++) { if (elmnt != x[i] && elmnt != inputEl) { x[i].innerHTML = ""; x[i].style.display = "none"; } }
+  }
+
+  function attemptAdminLogin() {
+    var u = document.getElementById('authEmail').value; var p = document.getElementById('authPass').value;
+    document.getElementById('authMsg').innerText = "Verifying...";
+    google.script.run.withSuccessHandler(function(res) {
+      if(res.success) {
+        isAdmin = true;
+        isSuperUser = (u.toLowerCase() === SUPER_USER_EMAIL.toLowerCase());
+        document.getElementById('authModal').style.display = "none";
+        document.getElementById('adminNavTab').style.display = "block";
+        document.getElementById('adminToolNavTab').style.display = "block";
+        document.getElementById('mAdminNavTab').style.display = "block";
+        document.getElementById('mAdminToolNavTab').style.display = "block";
+        document.getElementById('riskNavTab').style.display = "block";
+        document.getElementById('mRiskNavTab').style.display = "block";
+        document.getElementById('autoAdjEngineCard').style.display = "block";
+        switchTab('adminView', document.getElementById('adminNavTab'));
+      } else {
+        document.getElementById('authMsg').innerText = res.message;
+      }
+    }).verifyAdminLogin(u, p);
+  }
+
+  function executeSearch(query) {
+    var statusMsg = document.getElementById('statusMessage');
+    document.getElementById('agentMetricsGrid').style.display = "none";
+    document.getElementById('agentTableContainer').style.display = "none";
+    statusMsg.innerText = "Pulling records..."; statusMsg.style.color = "var(--primary)";
+    google.script.run.withSuccessHandler(displayAgentResults).searchAgentDashboard(query);
+  }
+  
+  function displayAgentResults(response) {
+    var statusMsg = document.getElementById('statusMessage');
+    if (response.error || response.data.length === 0) {
+      statusMsg.innerText = "No records found."; statusMsg.style.color = "var(--danger)"; return;
+    }
+    var data = response.data; statusMsg.innerText = "";
+
+    if (agentPayPeriodState.size > 0) {
+      data = data.filter(row => {
+        if (!row.date) return false;
+        var rMs = parseDateToMsLocal(row.date);
+        var match = false;
+        agentPayPeriodState.forEach(val => {
+           var parts = val.split('|');
+           var pStartParts = parts[0].split('/');
+           var pStart = new Date(pStartParts[2], pStartParts[0]-1, pStartParts[1]).setHours(0,0,0,0);
+           var pEndParts = parts[1].split('/');
+           var pEnd = new Date(pEndParts[2], pEndParts[0]-1, pEndParts[1]).setHours(23,59,59,999);
+           if (rMs >= pStart && rMs <= pEnd) match = true;
+        });
+        return match;
+      });
+    }
+
+    if (data.length === 0) {
+      statusMsg.innerText = "No records found for the selected pay period(s)."; statusMsg.style.color = "var(--danger)"; return;
+    }
+    
+    data.sort(function(a, b) {
+      return parseDateToMsLocal(a.date) - parseDateToMsLocal(b.date);
+    });
+
+    document.getElementById('dispAgentName').innerText = data[0].agentName;
+    document.getElementById('dispAgentId').innerText = "System ID: " + data[0].id;
+    var totalMins = 0; var tbody = document.getElementById('agentTableBody'); tbody.innerHTML = "";
+    
+    data.forEach(function(row) {
+      if (row.productive && row.productive !== "0:00") {
+        var parts = row.productive.split(':'); totalMins += parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+      }
+      var tr = document.createElement('tr'); tr.style.cursor = "pointer";
+      tr.onclick = function() { openDetails(row.id, row.date, row.sched, row.late, row.under, row.sysAdj, row.status, false, row.lob); };
+      tr.innerHTML = `<td>${row.date}</td><td>${row.sched}</td><td>${row.login || '-'}</td><td>${row.logout || '-'}</td><td>${row.totalLunch || '0:00'}</td><td>${row.totalBreak || '0:00'}</td><td style="color:var(--danger);">${row.overLunch || '0:00'}</td><td style="color:var(--danger);">${row.overBreak || '0:00'}</td><td style="color:var(--warning);">${row.late}</td><td style="color:var(--danger);">${row.inshift}</td><td style="color:var(--danger);">${row.under}</td><td style="color:var(--primary); font-weight:700;">${row.sysAdj || '-'}</td><td style="color: var(--danger); font-weight: 800;">${row.lost || '0:00'}</td><td style="color: var(--success); font-weight: 800;">${row.productive || '0:00'}</td><td>${getStatusHtml(row.status)}</td>`;
+      tbody.appendChild(tr);
+    });
+    
+    document.getElementById('dispTotalHours').innerText = Math.floor(totalMins / 60) + "h " + (totalMins % 60) + "m";
+    document.getElementById('agentMetricsGrid').style.display = "grid";
+    document.getElementById('agentTableContainer').style.display = "block";
+  }
+
+  function renderManagerTables(filtered) {
+    var hierarchy = {}; var lobGroups = {}; var grandStats = { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, daysSched:0, daysPresent:0 };
+
+    filtered.forEach(function(row) {
+      var sup = row.supervisor || 'Unassigned Supervisor'; var agt = row.agentName || 'Unknown Agent'; var lob = row.lob || 'Unknown LOB';
+      if(!hierarchy[sup]) hierarchy[sup] = { agents: {}, stats: { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, daysSched:0, daysPresent:0 } };
+      if(!hierarchy[sup].agents[agt]) hierarchy[sup].agents[agt] = { days: [], stats: { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, daysSched:0, daysPresent:0 } };
+      if(!lobGroups[lob]) lobGroups[lob] = { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, daysSched:0, daysPresent:0 };
+      
+      var isOff = (row.sched.toUpperCase() === 'OFF'); var sHrs = isOff ? 0 : 8; 
+      var pHrs = timeToDecimal(row.productive); var lHrs = timeToDecimal(row.late);
+      var uHrs = timeToDecimal(row.under); var iHrs = timeToDecimal(row.inshift);
+      var apprSysHrs = timeToDecimal(row.sysAdj); 
+      var totalLostHrs = timeToDecimal(row.lost);
+
+      var pendSysHrs = timeToDecimal(row.pendingSysLost);
+      if (pendSysHrs === 0 && (row.approvalStatus === 'Pending' || row.approvalStatus === '-') && row.status !== 'Absent' && !isOff) {
+        pendSysHrs = Math.max(0, totalLostHrs - (lHrs + uHrs + iHrs));
+      }
+
+      var absLost = 0; var dSched = isOff ? 0 : 1; var dPresent = (!isOff && row.status !== 'Absent') ? 1 : 0;
+      if (!isOff) { absLost = (row.status === 'Absent') ? 8 : (lHrs + iHrs + pendSysHrs); }
+      
+      var s = { schedHrs:sHrs, prodHrs:pHrs, late:lHrs, under:uHrs, inshift:iHrs, apprSysLost:apprSysHrs, pendSysLost:pendSysHrs, absLost:absLost, totalLost:totalLostHrs, daysSched:dSched, daysPresent:dPresent };
+      
+      [hierarchy[sup].stats, hierarchy[sup].agents[agt].stats, lobGroups[lob], grandStats].forEach(t => {
+        t.schedHrs+=s.schedHrs; t.prodHrs+=s.prodHrs; t.late+=s.late; t.under+=s.under; t.inshift+=s.inshift;
+        t.apprSysLost+=s.apprSysLost; t.pendSysLost+=s.pendSysLost; t.absLost+=s.absLost; t.totalLost+=s.totalLost;
+        t.daysSched+=s.daysSched; t.daysPresent+=s.daysPresent;
+      });
+      hierarchy[sup].agents[agt].days.push({ row: row, stats: s });
+    });
+
+    document.getElementById('dashShowRate').innerText = grandStats.daysSched > 0 ? ((grandStats.daysPresent / grandStats.daysSched) * 100).toFixed(2) + "%" : "0.00%";
+    document.getElementById('dashSchedHrs').innerText = grandStats.schedHrs.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2});
+    document.getElementById('dashProdHrs').innerText = grandStats.prodHrs.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('dashTotalLostHrs').innerText = grandStats.totalLost.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('dashInshiftLostHrs').innerText = grandStats.inshift.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('dashApprSysLostHrs').innerText = grandStats.apprSysLost.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('dashPendSysLostHrs').innerText = grandStats.pendSysLost.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('dashAbsenteeism').innerText = grandStats.schedHrs > 0 ? ((grandStats.absLost / grandStats.schedHrs) * 100).toFixed(2) + "%" : "0.00%";
+    document.getElementById('dashAdherence').innerText = grandStats.schedHrs > 0 ? ((grandStats.prodHrs / grandStats.schedHrs) * 100).toFixed(2) + "%" : "0.00%";
+
+    var lobBody = document.getElementById('lobTableBody'); lobBody.innerHTML = "";
+    Object.keys(lobGroups).sort().forEach(function(lobName) { lobBody.appendChild(createStaticRow(lobName, lobGroups[lobName], 'level-sup')); });
+
+    var trGrand = createStaticRow("GRAND TOTAL", grandStats, 'level-sup');
+    trGrand.style.background = "#e0e7ff"; trGrand.style.fontWeight = "800";
+    lobBody.appendChild(trGrand);
+
+    var tbody = document.getElementById('mgrTableBody'); tbody.innerHTML = "";
+    Object.keys(hierarchy).sort().forEach(function(supName, supIdx) {
+      var supData = hierarchy[supName]; var supId = 'sup_' + supIdx;
+      tbody.appendChild(createTreeRow(supId, '', supName, supData.stats, 'level-sup', true));
+      Object.keys(supData.agents).sort().forEach(function(agtName, agtIdx) {
+        var agtData = supData.agents[agtName]; var agtId = supId + '_agt_' + agtIdx;
+        var trAgt = createTreeRow(agtId, supId, agtName, agtData.stats, 'level-agt', true); trAgt.style.display = 'none'; tbody.appendChild(trAgt);
+        agtData.days.forEach(function(dayItem, dayIdx) {
+          var dayId = agtId + '_day_' + dayIdx;
+          var title = dayItem.row.date + ' &nbsp; <span style="font-size:11px; color:#94a3b8;">(' + dayItem.row.sched + ')</span>';
+          var trDay = createTreeRow(dayId, agtId, title, dayItem.stats, 'level-day', false); trDay.style.display = 'none';
+          if (dayItem.row.sched.toUpperCase() !== 'OFF' || dayItem.row.login) {
+             trDay.style.cursor = 'pointer';
+             trDay.onclick = function(e) { e.stopPropagation(); openDetails(dayItem.row.id, dayItem.row.date, dayItem.row.sched, dayItem.row.late, dayItem.row.under, dayItem.row.sysAdj, dayItem.row.status, false, dayItem.row.lob); };
+          }
+          tbody.appendChild(trDay);
+        });
+      });
+    });
+  }
+
+  function createStaticRow(title, stats, levelClass) {
+    var tr = document.createElement('tr'); tr.className = levelClass;
+    tr.innerHTML = `<td><div class="tree-cell"><span>${title}</span></div></td><td>${stats.daysSched > 0 ? ((stats.daysPresent / stats.daysSched) * 100).toFixed(2) + "%" : "0.00%"}</td><td>${stats.schedHrs.toFixed(0)}</td><td style="color:var(--danger); font-weight:700;">${stats.schedHrs > 0 ? ((stats.absLost / stats.schedHrs) * 100).toFixed(2) + "%" : "0.00%"}</td><td>${stats.late.toFixed(2)}</td><td>${stats.under.toFixed(2)}</td><td>${stats.inshift.toFixed(2)}</td><td style="color:var(--primary); font-weight:700;">${stats.apprSysLost.toFixed(2)}</td><td style="color:var(--danger); font-weight:700;">${stats.pendSysLost.toFixed(2)}</td><td>${stats.prodHrs.toFixed(2)}</td><td style="color:var(--primary); font-weight:800;">${stats.schedHrs > 0 ? ((stats.prodHrs / stats.schedHrs) * 100).toFixed(2) + "%" : "0.00%"}</td>`;
+    return tr;
+  }
+  function createTreeRow(id, parentId, title, stats, levelClass, isParent) {
+    var tr = document.createElement('tr'); tr.id = id; tr.className = levelClass; tr.setAttribute('data-parent', parentId); tr.setAttribute('data-expanded', 'false');
+    if (isParent) tr.onclick = function() { toggleRow(id); };
+    var chevron = isParent ? `<svg class="chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>` : `<div style="width:14px;"></div>`;
+    tr.innerHTML = `<td><div class="tree-cell">${chevron} <span>${title}</span></div></td><td>${stats.daysSched > 0 ? ((stats.daysPresent / stats.daysSched) * 100).toFixed(2) + "%" : "0.00%"}</td><td>${stats.schedHrs.toFixed(0)}</td><td style="color:var(--danger); font-weight:700;">${stats.schedHrs > 0 ? ((stats.absLost / stats.schedHrs) * 100).toFixed(2) + "%" : "0.00%"}</td><td>${stats.late.toFixed(2)}</td><td>${stats.under.toFixed(2)}</td><td>${stats.inshift.toFixed(2)}</td><td style="color:var(--primary); font-weight:700;">${stats.apprSysLost.toFixed(2)}</td><td style="color:var(--danger); font-weight:700;">${stats.pendSysLost.toFixed(2)}</td><td>${stats.prodHrs.toFixed(2)}</td><td style="color:var(--primary); font-weight:800;">${stats.schedHrs > 0 ? ((stats.prodHrs / stats.schedHrs) * 100).toFixed(2) + "%" : "0.00%"}</td>`;
+    return tr;
+  }
+  function toggleRow(rowId) {
+    var row = document.getElementById(rowId); if(!row) return;
+    var isExpanded = row.getAttribute('data-expanded') === 'true'; row.setAttribute('data-expanded', !isExpanded);
+    var icon = row.querySelector('.chevron'); if(icon) icon.style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(-90deg)';
+    document.querySelectorAll('tr[data-parent="' + rowId + '"]').forEach(function(child) {
+      if(isExpanded) { child.style.display = 'none'; collapseRecursively(child.id); } else { child.style.display = 'table-row'; }
+    });
+  }
+  function collapseRecursively(rowId) {
+    var row = document.getElementById(rowId);
+    if(row) { row.setAttribute('data-expanded', 'false'); var icon = row.querySelector('.chevron'); if(icon) icon.style.transform = 'rotate(-90deg)'; }
+    document.querySelectorAll('tr[data-parent="' + rowId + '"]').forEach(function(child) { child.style.display = 'none'; collapseRecursively(child.id); });
+  }
+
+  function applyL1Filters(resetAll) {
+    if (resetAll) {
+       var l=new Set(), a=new Set();
+       globalDisputesList.forEach(d => { if(d.lob) l.add(d.lob); if(d.agentName) a.add(d.agentName); });
+       buildMS('listL1Lob', Array.from(l).sort(), 'lob');
+       buildMS('listL1Agt', Array.from(a).sort(), 'agt');
+    }
+    var tbody = document.getElementById('mgrDispTableBody'); tbody.innerHTML = "";
+    var filtered = globalDisputesList.filter(d => d.finalStatus === 'Pending Manager');
+    
+    filtered = filtered.filter(function(row) {
+      if (filterState.dateRange && row.date) {
+        var rMs = parseDateToMsLocal(row.date);
+        if (rMs < filterState.dateRange.start || rMs > filterState.dateRange.end) return false;
+      }
+      if (!l1FilterState.lob.has(row.lob)) return false;
+      if (!l1FilterState.agt.has(row.agentName)) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--text-muted);">No disputes pending Manager approval.</td></tr>`;
+      return;
+    }
+    filtered.forEach(d => {
+      var tr = document.createElement('tr');
+      var proofLink = (d.proofUrl && d.proofUrl !== '-') ? `<a href="${d.proofUrl}" target="_blank" style="color:var(--primary); font-weight:700; text-decoration:underline;">View Proof</a>` : '-';
+      tr.innerHTML = `<td>${d.date}</td><td>${d.agentName}</td><td>${d.lob}</td><td>${d.gapType}</td><td>${d.duration}</td><td>${d.reason}</td><td>${proofLink}</td><td><span class="badge badge-warning">${d.finalStatus}</span></td>
+      <td>
+         <button style="background:var(--primary); color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:600;" onclick="inspectDispute(${d.rowIndex}, 'L1')">Inspect</button>
+      </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function applyL2Filters(resetAll) {
+    if (resetAll) {
+       var l=new Set(), a=new Set();
+       globalDisputesList.forEach(d => { if(d.lob) l.add(d.lob); if(d.agentName) a.add(d.agentName); });
+       buildMS('listL2Lob', Array.from(l).sort(), 'lob');
+       buildMS('listL2Agt', Array.from(a).sort(), 'agt');
+    }
+    var tbody = document.getElementById('wfmDispTableBody'); tbody.innerHTML = "";
+    var filtered = globalDisputesList.filter(d => d.finalStatus === 'Pending WFM');
+    
+    filtered = filtered.filter(function(row) {
+      if (filterState.dateRange && row.date) {
+        var rMs = parseDateToMsLocal(row.date);
+        if (rMs < filterState.dateRange.start || rMs > filterState.dateRange.end) return false;
+      }
+      if (!l2FilterState.lob.has(row.lob)) return false;
+      if (!l2FilterState.agt.has(row.agentName)) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--text-muted);">No disputes pending WFM final approval.</td></tr>`;
+      return;
+    }
+    filtered.forEach(d => {
+      var tr = document.createElement('tr');
+      var proofLink = (d.proofUrl && d.proofUrl !== '-') ? `<a href="${d.proofUrl}" target="_blank" style="color:var(--primary); font-weight:700; text-decoration:underline;">View Proof</a>` : '-';
+      tr.innerHTML = `<td>${d.date}</td><td>${d.agentName}</td><td>${d.lob}</td><td>${d.gapType}</td><td>${d.duration}</td><td>${d.reason}</td><td>${proofLink}</td><td><span class="badge badge-warning">${d.finalStatus}</span></td>
+      <td>
+         <button style="background:var(--primary); color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:600;" onclick="inspectDispute(${d.rowIndex}, 'L2')">Inspect</button>
+      </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function loadDisputeTracker() {
+    google.script.run.withSuccessHandler(function(res) {
+      globalTrackerList = res.data || [];
+      applyTrackerFilters(true);
+    }).getDisputeTrackerData(currentUser.role, currentUser.username);
+  }
+
+  function applyTrackerFilters(resetAll) {
+    if (resetAll) {
+       var l=new Set(), a=new Set();
+       globalTrackerList.forEach(d => { if(d.lob) l.add(d.lob); if(d.agentName) a.add(d.agentName); });
+       buildMS('listTrkLob', Array.from(l).sort(), 'trklob');
+       buildMS('listTrkAgt', Array.from(a).sort(), 'trkagt');
+    }
+    var tbody = document.getElementById('dispTrackerTableBody'); tbody.innerHTML = "";
+
+    var filtered = globalTrackerList.filter(function(row) {
+      if (trkFilterState.trklob && trkFilterState.trklob.size > 0 && !trkFilterState.trklob.has(row.lob)) return false;
+      if (trkFilterState.trkagt && trkFilterState.trkagt.size > 0 && !trkFilterState.trkagt.has(row.agentName)) return false;
+      if (trkFilterState.trkstatus && trkFilterState.trkstatus.size > 0 && !trkFilterState.trkstatus.has(row.finalStatus)) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:25px; color:var(--text-muted);">No dispute records found in tracker.</td></tr>`;
+      return;
+    }
+
+    filtered.forEach(d => {
+      var tr = document.createElement('tr'); tr.style.cursor = "pointer";
+      tr.onclick = function() { openTrackerDisputeDetails(d); };
+
+      var proofLink = (d.proofUrl && d.proofUrl !== '-') ? `<a href="${d.proofUrl}" target="_blank" style="color:var(--primary); font-weight:700; text-decoration:underline;" onclick="event.stopPropagation()">Proof</a>` : '-';
+      var l1Details = (d.l1Approver !== '-') ? `<strong>${d.l1Approver}</strong>` : '-';
+      var l2Details = (d.l2Approver !== '-') ? `<strong>${d.l2Approver}</strong>` : '-';
+      var payoutTag = (d.payoutStatus === 'PAID') ? `<span class="badge badge-success">PAID (${d.paidBatchId})</span>` : `<span class="badge badge-neutral">UNPAID</span>`;
+
+      tr.innerHTML = `<td>${d.date}</td><td><strong>${d.agentName}</strong><br><span style="font-size:10px; color:#94a3b8;">${d.id}</span></td><td>${d.lob}</td><td>${d.gapType}</td><td>${d.duration}</td><td>${d.reason}</td><td>${d.agentRemarks || '-'}</td><td>${l1Details}</td><td>${l2Details}</td><td>${proofLink}</td><td>${getBoardBadgeHtml(d.finalStatus)}</td><td>${payoutTag}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function openTrackerDisputeDetails(disp) {
+    currentInspectionDispute = disp;
+    document.getElementById('modalDateTitle').innerText = disp.date + " - " + disp.agentName;
+    document.getElementById('modalSched').innerText = disp.sched || "N/A";
+    document.getElementById('modalLate').innerText = "-";
+    document.getElementById('modalUnder').innerText = "-";
+    document.getElementById('modalSys').innerText = "-";
+    document.getElementById('modalStatusWrapper').innerHTML = getBoardBadgeHtml(disp.finalStatus);
+
+    var modal = document.getElementById('detailsModal');
+    var rightPanel = document.getElementById('adminRightPanel');
+    var liveCalc = document.getElementById('liveCalcBox');
+
+    document.getElementById('timelineList').innerHTML = "";
+    document.getElementById('modalLoading').style.display = "block";
+    
+    rightPanel.style.display = "flex";
+    liveCalc.style.display = "none";
+    modal.querySelector('.modal-content').style.width = "1100px";
+
+    document.getElementById('rightPanelTitle').innerText = "Dispute Audit & Resolution Details";
+    document.getElementById('rightPanelSub').innerText = "Detailed inspection view of submitted dispute.";
+
+    var cList = document.getElementById('anomalyChecklist');
+    var proofPreviewHtml = (disp.proofUrl && disp.proofUrl !== '-') ? `<a href="${disp.proofUrl}" target="_blank" style="color:var(--primary); font-weight:700; text-decoration:underline; font-size:12px;">Open Proof Image in New Tab</a><br><img src="${disp.proofUrl}" class="proof-img-preview" onerror="this.style.display='none'">` : '<span style="color:var(--text-muted); font-size:12px;">No proof image attached</span>';
+
+    var l1AuditHtml = (disp.l1Approver && disp.l1Approver !== '-') ? `<div><label>L1 Manager Decision</label><span>${disp.l1Approver} - ${disp.l1Remarks} (${disp.l1Timestamp})</span></div>` : '<div><label>L1 Manager Decision</label><span style="color:var(--text-muted);">Pending L1 Review</span></div>';
+    var l2AuditHtml = (disp.l2Approver && disp.l2Approver !== '-') ? `<div><label>L2 WFM Decision</label><span>${disp.l2Approver} - ${disp.l2Remarks} (${disp.l2Timestamp})</span></div>` : '<div><label>L2 WFM Decision</label><span style="color:var(--text-muted);">Pending L2 Review</span></div>';
+
+    cList.innerHTML = `
+      <div class="dispute-info-card">
+         <div><label>Agent Name & ID</label><strong>${disp.agentName} (${disp.id})</strong></div>
+         <div><label>LOB / Schedule</label><span>${disp.lob} | ${disp.sched}</span></div>
+         <div><label>Disputed Gap Type</label><span style="color:var(--danger); font-weight:700;">${disp.gapType} (${disp.duration})</span></div>
+         <div><label>Reason Specified</label><span>${disp.reason}</span></div>
+         <div><label>Agent Justification / Remarks</label><p style="margin:4px 0 0 0; background:#f1f5f9; padding:8px; border-radius:6px; font-size:12px;">${disp.agentRemarks || "No remarks provided."}</p></div>
+         ${l1AuditHtml}
+         ${l2AuditHtml}
+         <div style="margin-top:10px;"><label>Submitted Proof Attachment</label>${proofPreviewHtml}</div>
+      </div>`;
+
+    document.getElementById('rightPanelActions').style.display = "none";
+    modal.style.display = "flex";
+
+    google.script.run.withSuccessHandler(function(res) {
+      buildTimeline(res, false);
+    }).getAgentChronologicalDetails(disp.id, disp.date, disp.sched, disp.lob);
+  }
+
+  // --- DONEZO STYLE RISK DASHBOARD LOGIC ---
+  
+  function getRiskCategory(tag) {
+    if (tag === "Productivity Overflow") return "PAYROLL";
+    if (tag === "Unscheduled Shift Activity" || tag === "Shift Offset Variance") return "SCHEDULE";
+    if (tag === "Missing Logout Anomaly" || tag === "High Lost Time Variance") return "PUNCH";
+    if (tag === "Excessive Break/Lunch Anomaly") return "BREAKLUNCH";
+    return "OTHER";
+  }
+
+  function loadRiskDashboard() {
+    document.getElementById('riskAgentList').innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted);">Scanning engine...</div>`;
+    google.script.run.withSuccessHandler(function(res) {
+      globalRiskList = res.data || [];
+      updateRiskCards();
+      renderRiskSplitPane();
+    }).getRiskDashboardData(currentUser.username);
+  }
+
+  function updateRiskCards() {
+    var counts = { ALL: new Set(), PAYROLL: new Set(), SCHEDULE: new Set(), PUNCH: new Set(), BREAKLUNCH: new Set() };
+    var crits = { PAYROLL: 0, BREAKLUNCH: 0 };
+    
+    var fltStatus = document.getElementById('riskFltStatus').value;
+
+    globalRiskList.forEach(r => {
+      if (fltStatus !== 'ALL' && r.status !== fltStatus) return;
+      counts.ALL.add(r.id);
+      var cat = getRiskCategory(r.tag);
+      if (counts[cat]) counts[cat].add(r.id);
+      if (r.severity === 'Critical') {
+         if(cat === 'PAYROLL') crits.PAYROLL++;
+         if(cat === 'BREAKLUNCH') crits.BREAKLUNCH++;
+      }
+    });
+
+    document.getElementById('rcCount_ALL').innerText = counts.ALL.size;
+    document.getElementById('rcCount_PAYROLL').innerText = counts.PAYROLL.size;
+    document.getElementById('rcCount_SCHEDULE').innerText = counts.SCHEDULE.size;
+    document.getElementById('rcCount_PUNCH').innerText = counts.PUNCH.size;
+    document.getElementById('rcCount_BREAKLUNCH').innerText = counts.BREAKLUNCH.size;
+
+    document.getElementById('rcBadge_ALL').innerText = counts.ALL.size + " Active";
+    document.getElementById('rcBadge_PAYROLL').innerText = crits.PAYROLL + " Critical";
+    document.getElementById('rcBadge_SCHEDULE').innerText = counts.SCHEDULE.size + " Active";
+    document.getElementById('rcBadge_PUNCH').innerText = counts.PUNCH.size + " Active";
+    document.getElementById('rcBadge_BREAKLUNCH').innerText = crits.BREAKLUNCH + " Critical";
+  }
+
+  function selectRiskCategory(cat, el) {
+    currentRiskCategory = cat;
+    selectedRiskAgentId = null;
+    document.querySelectorAll('.risk-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    
+    var titles = {
+      'ALL': 'All Identified Risks',
+      'PAYROLL': 'Payroll Risk & Overpayment',
+      'SCHEDULE': 'Schedule Mismatches & OFF Work',
+      'PUNCH': 'Punch Discrepancies & Lost Time',
+      'BREAKLUNCH': 'Break & Lunch Corrupted Spans'
+    };
+    document.getElementById('riskPaneCatTitle').innerText = titles[cat];
+    
+    renderRiskSplitPane();
+  }
+
+  function renderRiskSplitPane() {
+    var fltStatus = document.getElementById('riskFltStatus').value;
+    var searchQ = document.getElementById('riskSearchAgent').value.toLowerCase().trim();
+    var dateQ = document.getElementById('riskFltDate').value;
+
+    var filtered = globalRiskList.filter(r => {
+      if (fltStatus !== 'ALL' && r.status !== fltStatus) return false;
+      if (currentRiskCategory !== 'ALL' && getRiskCategory(r.tag) !== currentRiskCategory) return false;
+      if (searchQ && !r.agentName.toLowerCase().includes(searchQ)) return false;
+      if (dateQ) {
+         var pStartParts = dateQ.split('-');
+         var formattedDateQ = parseInt(pStartParts[1]) + "/" + parseInt(pStartParts[2]) + "/" + pStartParts[0].substring(2);
+         var formattedDateQAlt = parseInt(pStartParts[1]) + "/" + parseInt(pStartParts[2]) + "/" + pStartParts[0];
+         if (r.date !== formattedDateQ && r.date !== formattedDateQAlt) return false;
+      }
+      return true;
+    });
+
+    var agents = {};
+    filtered.forEach(r => {
+      if (!agents[r.id]) agents[r.id] = { name: r.agentName, lob: r.lob, count: 0, risks: [] };
+      agents[r.id].count++;
+      agents[r.id].risks.push(r);
+    });
+
+    var listEl = document.getElementById('riskAgentList');
+    listEl.innerHTML = "";
+
+    var agentKeys = Object.keys(agents).sort((a,b) => agents[b].count - agents[a].count);
+    
+    if (agentKeys.length === 0) {
+       listEl.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:12px;">No agents match this filter.</div>`;
+       document.getElementById('riskDetailsContent').innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">No records to display.</div>`;
+       document.getElementById('riskDetailAgentName').innerText = "Select an Agent";
+       document.getElementById('riskDetailAgentMeta').innerText = "System ID: - | LOB: -";
+       document.getElementById('riskDetailCount').innerText = "0 AFFECTED DATES";
+       return;
+    }
+
+    agentKeys.forEach(id => {
+       var agt = agents[id];
+       var div = document.createElement('div');
+       div.className = 'risk-agent-item ' + (selectedRiskAgentId === id ? 'active' : '');
+       div.onclick = function() {
+          selectedRiskAgentId = id;
+          document.querySelectorAll('.risk-agent-item').forEach(el => el.classList.remove('active'));
+          div.classList.add('active');
+          renderRiskDetails(agt);
+       };
+       div.innerHTML = `
+         <div>
+           <div class="rai-name">${agt.name}</div>
+           <div class="rai-id">ID: ${id} | ${agt.lob}</div>
+         </div>
+         <div class="rai-badge">${agt.count}</div>
+       `;
+       listEl.appendChild(div);
+    });
+
+    if (!selectedRiskAgentId || !agents[selectedRiskAgentId]) {
+       selectedRiskAgentId = agentKeys[0];
+       listEl.firstChild.classList.add('active');
+    }
+    renderRiskDetails(agents[selectedRiskAgentId]);
+    updateRiskCards(); 
+  }
+
+  function renderRiskDetails(agt) {
+    document.getElementById('riskDetailAgentName').innerText = agt.name;
+    document.getElementById('riskDetailAgentMeta').innerText = "System ID: " + selectedRiskAgentId + " | LOB: " + agt.lob;
+    document.getElementById('riskDetailCount').innerText = agt.count + " AFFECTED RECORD(S)";
+
+    var contentEl = document.getElementById('riskDetailsContent');
+    contentEl.innerHTML = "";
+
+    agt.risks.forEach(r => {
+      var fixText = "Audit shift timeline and adjust parameters.";
+      if (getRiskCategory(r.tag) === "PAYROLL") fixText = "Audit shift timeline; ensure system approvals and disputes aren't double-counting.";
+      if (getRiskCategory(r.tag) === "SCHEDULE") fixText = "Verify schedule accuracy; check if agent was requested for OT.";
+      if (getRiskCategory(r.tag) === "PUNCH") fixText = "Check for missing logouts or system crashes; add manual adjustment if valid.";
+      if (getRiskCategory(r.tag) === "BREAKLUNCH") fixText = "Fix backend corrupted lunch/break spans causing excessive deductions.";
+
+      var statusBadge = (r.status === 'Resolved') ? `<span class="badge badge-success">RESOLVED</span>` : `<span class="badge badge-danger">UNRESOLVED</span>`;
+      var sevBadge = getSeverityBadgeHtml(r.severity);
+
+      var actionBtn = (isSuperUser || isAdmin) ? `<button style="background:white; color:#1e293b; border:1px solid var(--border); padding:6px 12px; border-radius:6px; font-weight:700; cursor:pointer; font-size:11px;" onclick="openResolveRiskModal('${r.riskKey}', '${r.tag}', '${r.status}', '${r.remarks}')">Resolve / Audit</button>` : `<span style="font-size:11px; color:var(--text-muted);">Superuser Required</span>`;
+
+      var card = document.createElement('div');
+      card.className = 'risk-detail-card';
+      card.innerHTML = `
+        <div class="rdc-header">
+          <div style="display:flex; align-items:center; gap:8px;">
+             <span style="font-size:16px;">📅</span> 
+             <span style="font-size:14px; font-weight:800;">${r.date}</span>
+             <span style="font-size:11px; color:var(--text-muted);">(Sched: ${r.sched})</span>
+          </div>
+          <div style="display:flex; gap:6px;">${sevBadge} ${statusBadge}</div>
+        </div>
+        <div class="rdc-title">Tag: ${r.tag}</div>
+        <div class="rdc-desc">${r.description}</div>
+        <div class="rdc-fix">
+          <span style="font-size:14px;">💡</span> <strong>Suggested Fix:</strong> ${fixText}
+        </div>
+        <div class="rdc-actions">
+          <span style="font-size:10px; color:var(--text-muted); align-self:center; margin-right:auto;">${r.status === 'Resolved' ? 'Resolved by: ' + r.resolvedBy : 'Pending Verification'}</span>
+          ${actionBtn}
+        </div>
+      `;
+      contentEl.appendChild(card);
+    });
+  }
+
+  function openResolveRiskModal(riskKey, tag, currentStatus, currentRemarks) {
+    activeTargetRisk = riskKey;
+    document.getElementById('riskModalTag').value = tag;
+    document.getElementById('riskModalStatus').value = currentStatus || "Resolved";
+    document.getElementById('riskModalRemarks').value = currentRemarks || "";
+    document.getElementById('riskModalMsg').innerText = "";
+    document.getElementById('riskModal').style.display = "flex";
+  }
+
+  function closeRiskModal() {
+    document.getElementById('riskModal').style.display = "none";
+  }
+
+  function submitRiskResolution() {
+    if (!activeTargetRisk) return;
+    var status = document.getElementById('riskModalStatus').value;
+    var remarks = document.getElementById('riskModalRemarks').value;
+    var msg = document.getElementById('riskModalMsg');
+
+    msg.style.color = "var(--primary)";
+    msg.innerText = "Updating risk resolution status...";
+
+    google.script.run.withSuccessHandler(function(res) {
+      if (res.success) {
+        closeRiskModal();
+        showToast("Risk banner status updated successfully!");
+        loadRiskDashboard();
+      } else {
+        msg.style.color = "var(--danger)";
+        msg.innerText = "Error: " + res.error;
+      }
+    }).updateRiskBannerStatus(activeTargetRisk, status, remarks, currentUser.username);
+  }
+
+  function applyAdminFilters(resetAll) {
+    if (resetAll) {
+       var l=new Set(), a=new Set();
+       allDashboardData.forEach(d => { if(d.lob) l.add(d.lob); if(d.agentName) a.add(d.agentName); });
+       buildMS('listAdminLob', Array.from(l).sort(), 'lob');
+       buildMS('listAdminAgt', Array.from(a).sort(), 'agt');
+       document.getElementById('admFltStatus').value = "Pending";
+    }
+    renderAdminTable();
+  }
+
+  function renderAdminTable() {
+    var tbody = document.getElementById('adminTableBody'); tbody.innerHTML = "";
+    var fStat = document.getElementById('admFltStatus').value;
+    var filtered = allDashboardData.filter(r => (r.approvalStatus && r.approvalStatus !== "-") && (fStat === 'ALL' || r.approvalStatus === fStat));
+    
+    filtered = filtered.filter(function(row) {
+      if (filterState.dateRange && row.date) {
+        var rMs = parseDateToMsLocal(row.date);
+        if (rMs < filterState.dateRange.start || rMs > filterState.dateRange.end) return false;
+      }
+      if (!adminFilterState.lob.has(row.lob)) return false;
+      if (!adminFilterState.agt.has(row.agentName)) return false;
+      return true;
+    });
+
+    if(filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:25px; color:var(--text-muted);">No records pending WFM review.</td></tr>`; return;
+    }
+    
+    var isSuper = (currentUser.username.toLowerCase() === SUPER_USER_EMAIL.toLowerCase()) || isSuperUser;
+    document.getElementById('bulkSelectAll').style.display = isSuper ? "inline-block" : "none";
+
+    filtered.forEach(function(row) {
+      var tr = document.createElement('tr');
+      
+      var pendingSysVal = "-";
+      if (row.pendingSysLost && row.pendingSysLost !== "0:00") {
+         pendingSysVal = `<span style="color:var(--danger); font-weight:800;">${row.pendingSysLost}</span>`;
+      } else {
+         var lHrs = timeToDecimal(row.late); var uHrs = timeToDecimal(row.under); var iHrs = timeToDecimal(row.inshift);
+         var totHrs = timeToDecimal(row.lost);
+         var calcPend = Math.max(0, totHrs - (lHrs + uHrs + iHrs));
+         if (calcPend > 0 && row.status !== 'Absent' && row.sched.toUpperCase() !== 'OFF') {
+             pendingSysVal = `<span style="color:var(--danger); font-weight:800;">${formatMsToUi(calcPend * 60000)}</span>`;
+         }
+      }
+
+      var cbHtml = "";
+      if (isSuper && (row.approvalStatus === "Pending" || row.approvalStatus === "-")) {
+         var pendingSysMsVal = parseTime(row.pendingSysLost);
+         var safeRowStr = encodeURIComponent(JSON.stringify({id: row.id, date: row.date, lob: row.lob, sched: row.sched, pendingSysMs: pendingSysMsVal}));
+         cbHtml = `<input type="checkbox" class="bulk-cb" data-row="${safeRowStr}" style="width:16px; height:16px;" onchange="updateBulkActionState()">`;
+      }
+
+      tr.innerHTML = `<td>${cbHtml}</td><td>${row.date}</td><td><strong>${row.agentName}</strong><br><span style="font-size:10px;color:#94a3b8;">${row.id}</span></td><td>${row.lob}</td><td>${row.sched}</td><td>${row.login||'-'}</td><td>${row.logout||'-'}</td><td style="color:var(--danger); font-weight:700;">${row.lost}</td><td>${pendingSysVal}</td><td>${getAppHtml(row.approvalStatus)}</td><td><button style="background:var(--primary); color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:600; min-height:36px;" onclick="openDetails('${row.id}', '${row.date}', '${row.sched}', '${row.late}', '${row.under}', '${row.sysAdj}', '${row.status}', true, '${row.lob}')">Inspect</button></td>`;
+      tbody.appendChild(tr);
+    });
+
+    updateBulkActionState();
+  }
+
+  function toggleBulkSelectAll(masterCb) {
+    var cbs = document.querySelectorAll('.bulk-cb');
+    cbs.forEach(cb => cb.checked = masterCb.checked);
+    updateBulkActionState();
+  }
+
+  function updateBulkActionState() {
+    var cbs = document.querySelectorAll('.bulk-cb:checked');
+    var bar = document.getElementById('bulkActionBar');
+    if (cbs.length > 0) {
+       document.getElementById('bulkActionCount').innerText = cbs.length;
+       bar.style.display = 'flex';
+    } else {
+       bar.style.display = 'none';
+       document.getElementById('bulkSelectAll').checked = false;
+    }
+  }
+
+  function cancelBulkAction() {
+    document.querySelectorAll('.bulk-cb').forEach(cb => cb.checked = false);
+    updateBulkActionState();
+  }
+
+  function executeSuperuserBulkApproval() {
+    var cbs = document.querySelectorAll('.bulk-cb:checked');
+    if (cbs.length === 0) return;
+    
+    var remarks = document.getElementById('bulkActionRemarks').value;
+    var payloadItems = [];
+
+    cbs.forEach(cb => {
+      try {
+        var rowData = JSON.parse(decodeURIComponent(cb.getAttribute('data-row')));
+        var adjStr = formatMsToUi(rowData.pendingSysMs);
+        if (adjStr !== "0:00") {
+           payloadItems.push({
+             date: rowData.date,
+             id: rowData.id,
+             status: "Approved",
+             adjStr: adjStr,
+             remarks: remarks
+           });
+        }
+      } catch (e) {}
+    });
+
+    if (payloadItems.length === 0) {
+      showToast("No calculable pending system anomalies selected.");
+      return;
+    }
+
+    var bar = document.getElementById('bulkActionBar');
+    bar.innerHTML = `<div style="padding:10px; width:100%; text-align:center; font-weight:700; color:var(--primary);">Processing batch approval for ${payloadItems.length} records...</div>`;
+
+    var payload = { items: payloadItems, approver: currentUser.username };
+
+    google.script.run.withSuccessHandler(function(res) {
+         if(res.success) {
+            showToast("Bulk WFM approval complete!");
+            google.script.run.withSuccessHandler(function(dataRes) {
+               allDashboardData = dataRes.data || [];
+               document.getElementById('bulkActionBar').innerHTML = `
+                 <div><strong id="bulkActionCount">0</strong> records selected for bulk WFM approval.</div>
+                 <div style="display:flex; gap:10px;">
+                    <input type="text" id="bulkActionRemarks" placeholder="Optional bulk remarks..." style="padding:10px; border:1px solid var(--border); border-radius:6px; font-size:12px; width:250px;">
+                    <button class="btn-approve" onclick="executeSuperuserBulkApproval()">Approve All Selected</button>
+                    <button class="clear-all-btn" onclick="cancelBulkAction()">Cancel</button>
+                 </div>`;
+               applyAdminFilters(true);
+            }).getAllDashboardData();
+         }
+    }).processBatchApproval(payload);
+  }
+
+  function openDetails(agentId, dateStr, schedStr, lateStr, underStr, sysStr, statusStr, forAdmin, lobStr) {
+    document.getElementById('modalDateTitle').innerText = dateStr;
+    document.getElementById('modalSched').innerText = schedStr || "N/A";
+    document.getElementById('modalLate').innerText = lateStr || "0:00";
+    document.getElementById('modalUnder').innerText = underStr || "0:00";
+    document.getElementById('modalSys').innerText = sysStr || "0:00";
+    document.getElementById('modalStatusWrapper').innerHTML = getStatusHtml(statusStr);
+    
+    var modal = document.getElementById('detailsModal');
+    var rightPanel = document.getElementById('adminRightPanel');
+    var liveCalc = document.getElementById('liveCalcBox');
+    
+    document.getElementById('timelineList').innerHTML = "";
+    document.getElementById('anomalyChecklist').innerHTML = "";
+    document.getElementById('modalLoading').style.display = "block";
+    
+    document.getElementById('rightPanelTitle').innerText = "System Lost Time Adjustments";
+    document.getElementById('rightPanelSub').innerText = "Select anomalies to approve and adjust hours.";
+    document.getElementById('rightPanelActions').style.display = "block";
+
+    if (forAdmin && isAdmin) {
+      rightPanel.style.display = "flex"; liveCalc.style.display = "flex";
+      modal.querySelector('.modal-content').style.width = "1100px";
+      currentAdminTarget = { id: agentId, date: dateStr, lob: lobStr, sched: schedStr, status: statusStr };
+    } else {
+      rightPanel.style.display = "none"; liveCalc.style.display = "none";
+      modal.querySelector('.modal-content').style.width = "600px";
+      currentAdminTarget = { id: agentId, date: dateStr, lob: lobStr, sched: schedStr, status: statusStr };
+    }
+    
+    modal.style.display = "flex";
+    google.script.run.withSuccessHandler(function(res) { buildTimeline(res, forAdmin); }).getAgentChronologicalDetails(agentId, dateStr, schedStr, lobStr);
+  }
+  
+  function buildTimeline(res, forAdmin) {
+    document.getElementById('modalLoading').style.display = "none";
+    var list = document.getElementById('timelineList');
+    var cList = document.getElementById('anomalyChecklist');
+    activeAnomalies = [];
+    currentAdminTarget.agentName = res.agentName;
+    currentAdminTarget.lob = res.lob;
+    
+    if (forAdmin) {
+      document.getElementById('calcBase').innerText = res.currentProdStr;
+      document.getElementById('calcAdj').innerText = "0:00";
+      document.getElementById('calcEst').innerText = res.currentProdStr;
+      document.getElementById('adminRemarks').value = "";
+    }
+    
+    if (res.timeline.length === 0) {
+      if (currentAdminTarget.sched.toUpperCase() === "OFF" || currentAdminTarget.status === "Absent") {
+        var gKey = currentAdminTarget.date + "_" + currentAdminTarget.id + "_Schedule_0";
+        list.innerHTML = `
+          <li class="gap" style="padding-left:0;">
+            <div class="gap-card sys" style="background:#fffbeb; border:1px dashed #f59e0b;">
+              <div>
+                <span class="desc">Shift Tagged as ${currentAdminTarget.status || currentAdminTarget.sched}</span>
+                <span class="dur" style="margin-left:8px;">0:00</span>
+              </div>
+              <div>
+                <button class="btn-dispute" onclick="openDisputeForm('Incorrect Schedule', '0:00', '${gKey}')">Dispute Schedule</button>
+              </div>
+            </div>
+          </li>`;
+        return;
+      }
+      list.innerHTML = `<li style="padding-left:0; color:var(--text-muted);">No activity logs found.</li>`; 
+      return;
+    }
+    
+    res.timeline.forEach(function(ev) {
+      var li = document.createElement('li');
+      if (ev.isBreakLunch) {
+        li.className = 'break-lunch';
+        li.innerHTML = `<div class="gap-card break-lunch-card">
+                          <div>
+                            <span class="desc">${ev.desc}</span>
+                            <span style="font-size:11px; color:#0284c7; margin-left:8px;">(${ev.timeRange})</span>
+                          </div>
+                          <div><span class="dur">${ev.duration}</span></div>
+                        </div>`;
+      } else if (ev.isGap) {
+        li.className = 'gap';
+        var cardClass = ev.isSystemAnomaly ? (ev.approvalStatus==='Approved' ? 'app' : 'sys') : 'nor';
+        if (ev.isOT) cardClass = 'ot';
+        if (ev.isAutoAdjusted) cardClass = 'auto-adj';
+        
+        var domId = ev.isSystemAnomaly ? ev.id : '';
+        
+        var disputeBtnHtml = "";
+        if (ev.isAutoAdjusted) {
+          disputeBtnHtml = `<span class="badge badge-auto-adj">AUTO ADJUSTED</span>`;
+        } else if (!ev.isSystemAnomaly && !ev.isOT) {
+          if (ev.dispute) {
+            var badgeColor = ev.dispute.finalStatus === 'Approved' ? 'badge-success' : (ev.dispute.finalStatus === 'Disapproved' ? 'badge-danger' : 'badge-warning');
+            
+            if (ev.dispute.finalStatus === 'Disapproved') {
+              disputeBtnHtml = `<button class="btn-redispute" onclick="openDisputeForm('${ev.gapType}', '${ev.duration}', '${ev.gapKey}')">Re-Dispute</button>`;
+            } else {
+              disputeBtnHtml = `<span class="badge ${badgeColor}">${ev.dispute.finalStatus}</span>`;
+            }
+          } else {
+            disputeBtnHtml = `<button class="btn-dispute" onclick="openDisputeForm('${ev.gapType}', '${ev.duration}', '${ev.gapKey}')">Dispute</button>`;
+          }
+        }
+
+        li.innerHTML = `<div class="gap-card ${cardClass}" id="tl_${domId}">
+                          <div>
+                            <span class="desc">${ev.desc}</span>
+                            <span class="dur" style="margin-left:8px;">${ev.duration}</span>
+                          </div>
+                          <div>${disputeBtnHtml}</div>
+                        </div>`;
+        
+        if (ev.isSystemAnomaly && forAdmin && !ev.isAutoAdjusted) {
+           activeAnomalies.push(ev);
+           var cDiv = document.createElement('div');
+           cDiv.className = 'admin-item'; cDiv.id = 'chk_' + ev.id;
+           cDiv.onclick = function(e) { if(e.target.tagName !== 'INPUT') { var cb = document.getElementById('cb_'+ev.id); cb.checked = !cb.checked; handleCheckbox(); } };
+           cDiv.onmouseover = function() { document.getElementById('tl_'+ev.id).classList.add('active-hl'); cDiv.classList.add('active-hl'); };
+           cDiv.onmouseout = function() { document.getElementById('tl_'+ev.id).classList.remove('active-hl'); cDiv.classList.remove('active-hl'); };
+           
+           cDiv.innerHTML = `
+             <div class="chk-wrap"><input type="checkbox" id="cb_${ev.id}" value="${ev.id}" onchange="handleCheckbox()"></div>
+             <div class="item-details">
+                <h4>System Lost Time <span style="color:var(--danger); float:right;">-${ev.duration}</span></h4>
+                <div class="time-inputs">
+                   <div class="time-box"><label>Hrs</label><input type="text" id="hr_${ev.id}" value="${ev.recH}" onchange="handleCheckbox()" onclick="event.stopPropagation()"></div>
+                   <div class="time-box"><label>Mins</label><input type="text" id="mn_${ev.id}" value="${ev.recM}" onchange="handleCheckbox()" onclick="event.stopPropagation()"></div>
+                </div>
+             </div>`;
+           cList.appendChild(cDiv);
+        }
+      } else {
+        var cssClass = ev.type === 'LOGIN' ? 'in' : 'out'; li.className = cssClass;
+        li.innerHTML = `<span class="time-event">${ev.timeStr}</span><span class="badge-event ${cssClass}">${ev.type}</span>`;
+      }
+      list.appendChild(li);
+    });
+    
+    if(forAdmin && activeAnomalies.length === 0) { cList.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding:20px;">No pending anomalies for this shift.</div>`; }
+  }
+
+  function openDisputeForm(gapType, duration, gapKey) {
+    currentDisputeContext = {
+      date: currentAdminTarget.date,
+      id: currentAdminTarget.id,
+      agentName: currentAdminTarget.agentName,
+      lob: currentAdminTarget.lob,
+      sched: currentAdminTarget.sched,
+      status: currentAdminTarget.status,
+      gapType: gapType,
+      originalDuration: duration,
+      duration: duration,
+      gapKey: gapKey
+    };
+
+    var isOffOrAbsent = (currentAdminTarget.sched.toUpperCase() === "OFF" || currentAdminTarget.status === "Absent");
+    var reasonSelect = document.getElementById('dispReason');
+    var noticeBox = document.getElementById('dispNoticeBox');
+
+    if (isOffOrAbsent) {
+      reasonSelect.value = "Incorrect Schedule";
+      reasonSelect.disabled = true;
+      document.getElementById('dispDuration').value = "0:00";
+      document.getElementById('dispDuration').readOnly = true;
+      noticeBox.innerHTML = "⚠️ <strong>Notice:</strong> Filing an Incorrect Schedule dispute for an OFF/Absent shift requires specifying your correct shift schedule in the Remarks field.";
+    } else {
+      reasonSelect.disabled = false;
+      document.getElementById('dispDuration').value = duration;
+      document.getElementById('dispDuration').readOnly = false;
+      noticeBox.innerHTML = "⚠️ <strong>Reminder:</strong> Disputes related to system issues without PC timestamps will be disqualified unless justified in remarks.";
+    }
+
+    document.getElementById('dispGapType').value = gapType;
+    document.getElementById('dispRemarks').value = "";
+    document.getElementById('dispFile').value = "";
+    document.getElementById('dispStatusMsg').innerText = "";
+    document.getElementById('disputeModal').style.display = "flex";
+  }
+
+  function validateDisputeDuration() {
+    var inputStr = document.getElementById('dispDuration').value;
+    var msg = document.getElementById('dispStatusMsg');
+    
+    var inputMs = parseTime(inputStr);
+    var capMs = parseTime(currentDisputeContext.originalDuration);
+
+    if (inputMs > capMs) {
+      msg.style.color = "var(--danger)";
+      msg.innerText = "Duration capped! Cannot exceed original gap duration (" + currentDisputeContext.originalDuration + ").";
+      document.getElementById('dispDuration').value = currentDisputeContext.originalDuration;
+      currentDisputeContext.duration = currentDisputeContext.originalDuration;
+    } else {
+      msg.innerText = "";
+      currentDisputeContext.duration = inputStr;
+    }
+  }
+
+  function handleReasonChange() {
+    var reason = document.getElementById('dispReason').value;
+    if (reason === 'Incorrect Schedule') {
+      document.getElementById('dispDuration').value = "0:00";
+      document.getElementById('dispDuration').readOnly = true;
+    } else {
+      document.getElementById('dispDuration').value = currentDisputeContext.originalDuration;
+      document.getElementById('dispDuration').readOnly = false;
+    }
+  }
+
+  function closeDisputeModal() {
+    document.getElementById('disputeModal').style.display = "none";
+  }
+
+  function submitDisputeForm() {
+    var reason = document.getElementById('dispReason').value;
+    var remarks = document.getElementById('dispRemarks').value;
+    var duration = (reason === 'Incorrect Schedule') ? "0:00" : document.getElementById('dispDuration').value;
+    var fileInput = document.getElementById('dispFile');
+    var msg = document.getElementById('dispStatusMsg');
+
+    if (!remarks) { msg.style.color = "var(--danger)"; msg.innerText = "Please provide remarks/justification."; return; }
+
+    validateDisputeDuration();
+
+    msg.style.color = "var(--primary)"; msg.innerText = "Uploading proof and submitting dispute...";
+
+    var payload = {
+      date: currentDisputeContext.date,
+      id: currentDisputeContext.id,
+      agentName: currentDisputeContext.agentName,
+      lob: currentDisputeContext.lob,
+      sched: currentDisputeContext.sched,
+      gapType: currentDisputeContext.gapType,
+      duration: duration,
+      reason: reason,
+      remarks: remarks,
+      gapKey: currentDisputeContext.gapKey,
+      proofUrl: "-"
+    };
+
+    if (fileInput.files.length > 0) {
+      var file = fileInput.files[0];
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var base64 = e.target.result;
+        google.script.run.withSuccessHandler(function(uploadRes) {
+          if (uploadRes.success) {
+            payload.proofUrl = uploadRes.url;
+            sendDisputePayload(payload);
+          } else {
+            msg.style.color = "var(--danger)"; msg.innerText = "File upload failed: " + uploadRes.error;
+          }
+        }).saveDisputeProof(base64, file.name, file.type);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      sendDisputePayload(payload);
+    }
+  }
+
+  function sendDisputePayload(payload) {
+    google.script.run.withSuccessHandler(function(res) {
+      if(res.success) {
+        closeDisputeModal();
+        showToast("Dispute submitted successfully!");
+        openDetails(currentAdminTarget.id, currentAdminTarget.date, currentAdminTarget.sched, '', '', '', '', false, currentAdminTarget.lob);
+      } else {
+        document.getElementById('dispStatusMsg').innerText = "Error: " + res.error;
+      }
+    }).submitAgentDispute(payload);
+  }
+
+  var globalDisputesList = [];
+
+  function loadManagerDisputes() {
+    google.script.run.withSuccessHandler(function(res) {
+      globalDisputesList = res.data || [];
+      applyL1Filters(true);
+    }).getDisputesForManager();
+  }
+
+  function loadWfmDisputes() {
+    google.script.run.withSuccessHandler(function(res) {
+      globalDisputesList = res.data || [];
+      applyL2Filters(true);
+    }).getDisputesForManager();
+  }
+
+  function inspectDispute(rowIndex, level) {
+    var disp = globalDisputesList.find(d => d.rowIndex === rowIndex);
+    if (!disp) return;
+    currentInspectionDispute = disp;
+    currentInspectionDispute.level = level;
+
+    document.getElementById('modalDateTitle').innerText = disp.date + " - " + disp.agentName;
+    document.getElementById('modalSched').innerText = disp.sched || "N/A";
+    document.getElementById('modalLate').innerText = "-";
+    document.getElementById('modalUnder').innerText = "-";
+    document.getElementById('modalSys').innerText = "-";
+    document.getElementById('modalStatusWrapper').innerHTML = `<span class="badge badge-warning">${disp.finalStatus}</span>`;
+
+    var modal = document.getElementById('detailsModal');
+    var rightPanel = document.getElementById('adminRightPanel');
+    var liveCalc = document.getElementById('liveCalcBox');
+
+    document.getElementById('timelineList').innerHTML = "";
+    document.getElementById('modalLoading').style.display = "block";
+    
+    rightPanel.style.display = "flex";
+    liveCalc.style.display = "none";
+    modal.querySelector('.modal-content').style.width = "1100px";
+
+    document.getElementById('rightPanelTitle').innerText = (level === 'L1') ? "Manager Dispute Review (L1)" : "WFM Final Dispute Review (L2)";
+    document.getElementById('rightPanelSub').innerText = "Review shift timeline and submitted proof below.";
+
+    var cList = document.getElementById('anomalyChecklist');
+    var proofPreviewHtml = (disp.proofUrl && disp.proofUrl !== '-') ? `<a href="${disp.proofUrl}" target="_blank" style="color:var(--primary); font-weight:700; text-decoration:underline; font-size:12px;">Open Proof Image in New Tab</a><br><img src="${disp.proofUrl}" class="proof-img-preview" onerror="this.style.display='none'">` : '<span style="color:var(--text-muted); font-size:12px;">No proof image attached</span>';
+
+    var l1AuditHtml = (disp.l1Approver && disp.l1Approver !== '-') ? `<div><label>L1 Manager Decision</label><span>${disp.l1Approver} - ${disp.l1Remarks} (${disp.l1Timestamp})</span></div>` : '';
+
+    cList.innerHTML = `
+      <div class="dispute-info-card">
+         <div><label>Agent Name</label><strong>${disp.agentName} (ID: ${disp.id})</strong></div>
+         <div><label>LOB / Schedule</label><span>${disp.lob} | ${disp.sched}</span></div>
+         <div><label>Disputed Gap Type</label><span style="color:var(--danger); font-weight:700;">${disp.gapType} (${disp.duration})</span></div>
+         <div><label>Reason Specified</label><span>${disp.reason}</span></div>
+         <div><label>Agent Justification / Remarks</label><p style="margin:4px 0 0 0; background:#f1f5f9; padding:8px; border-radius:6px; font-size:12px;">${disp.agentRemarks || "No remarks provided."}</p></div>
+         ${l1AuditHtml}
+         <div style="margin-top:10px;"><label>Submitted Proof Attachment</label>${proofPreviewHtml}</div>
+      </div>`;
+
+    document.getElementById('adminRemarks').value = "";
+    
+    var btnApp = document.getElementById('btnRightApprove');
+    var btnDeny = document.getElementById('btnRightDeny');
+    btnApp.setAttribute('onclick', 'submitInspectionDecision("Approved")');
+    btnDeny.setAttribute('onclick', 'submitInspectionDecision("Disapproved")');
+
+    modal.style.display = "flex";
+    google.script.run.withSuccessHandler(function(res) {
+      buildTimeline(res, false);
+    }).getAgentChronologicalDetails(disp.id, disp.date, disp.sched, disp.lob);
+  }
+
+  function submitInspectionDecision(status) {
+    if (!currentInspectionDispute) return;
+    var remarks = document.getElementById('adminRemarks').value;
+    var rIdx = currentInspectionDispute.rowIndex;
+    var lvl = currentInspectionDispute.level;
+
+    document.getElementById('anomalyChecklist').innerHTML = `<div style="text-align:center; padding:30px;">Saving dispute decision...</div>`;
+
+    if (lvl === 'L1') {
+      google.script.run.withSuccessHandler(function() {
+        closeModal();
+        loadManagerDisputes();
+      }).processManagerDisputeDecision(rIdx, status, remarks, currentUser.username);
+    } else {
+      google.script.run.withSuccessHandler(function() {
+        closeModal();
+        loadWfmDisputes();
+        google.script.run.withSuccessHandler(function(dataRes) {
+          allDashboardData = dataRes.data || [];
+          applyAdminFilters(false);
+        }).getAllDashboardData();
+      }).processAdminDisputeDecision(rIdx, status, remarks, currentUser.username);
+    }
+  }
+
+  function handleCheckbox() {
+     var totalMins = 0;
+     activeAnomalies.forEach(function(ev) {
+        if(document.getElementById('cb_' + ev.id).checked) {
+           var h = parseInt(document.getElementById('hr_' + ev.id).value || 0, 10);
+           var m = parseInt(document.getElementById('mn_' + ev.id).value || 0, 10);
+           totalMins += (h * 60) + m;
+        }
+     });
+     
+     var hStr = Math.floor(totalMins / 60); var mStr = totalMins % 60;
+     var adjStr = hStr + ":" + (mStr < 10 ? "0"+mStr : mStr);
+     document.getElementById('calcAdj').innerText = "+" + adjStr;
+     
+     var baseMs = parseTime(document.getElementById('calcBase').innerText);
+     var adjMs = totalMins * 60000;
+     var estMs = baseMs + adjMs;
+     
+     var isCoxOb = (currentAdminTarget.lob && currentAdminTarget.lob.toUpperCase() === "COX OB");
+     if (!isCoxOb && estMs > 28800000) estMs = 28800000; 
+     
+     document.getElementById('calcEst').innerText = formatMsToUi(estMs);
+  }
+
+  function parseTime(str) {
+      if(!str || str==="-") return 0; var p = str.split(':'); return (parseInt(p[0])*3600000) + (parseInt(p[1])*60000);
+  }
+  function formatMsToUi(ms) {
+      var tm = Math.round(ms / 60000); var h = Math.floor(tm / 60); var m = tm % 60; return h + ":" + (m < 10 ? "0"+m : m);
+  }
+
+  function submitBatchApproval(status) {
+     var totalMins = 0;
+     var anyChecked = false;
+     activeAnomalies.forEach(function(ev) {
+        if(document.getElementById('cb_' + ev.id).checked) {
+           anyChecked = true;
+           var h = parseInt(document.getElementById('hr_' + ev.id).value || 0, 10);
+           var m = parseInt(document.getElementById('mn_' + ev.id).value || 0, 10);
+           totalMins += (h * 60) + m;
+        }
+     });
+     
+     if(status === 'Approved' && !anyChecked) {
+       showToast("Please select at least one anomaly to approve.");
+       return;
+     }
+     
+     var remarks = document.getElementById('adminRemarks').value;
+     var hStr = Math.floor(totalMins / 60); var mStr = totalMins % 60;
+     var finalAdjStr = hStr + ":" + (mStr < 10 ? "0"+mStr : mStr);
+     
+     var payload = { items: [{ date: currentAdminTarget.date, id: currentAdminTarget.id, status: status, adjStr: finalAdjStr, remarks: remarks }], approver: currentUser.username };
+     
+     document.getElementById('anomalyChecklist').innerHTML = `<div style="text-align:center; padding:30px;">Saving decisions to sheet...</div>`;
+     google.script.run.withSuccessHandler(function(res) {
+         if(res.success) {
+            closeModal(); 
+            google.script.run.withSuccessHandler(function(dataRes) {
+               allDashboardData = dataRes.data || [];
+               applyAdminFilters(false);
+            }).getAllDashboardData();
+         }
+     }).processBatchApproval(payload);
+  }
+  
+  function closeModal() { document.getElementById('detailsModal').style.display = "none"; document.getElementById('authModal').style.display = "none"; }
+
+  function runPayrollLockProcess() {
+    var labelInput = document.getElementById('lockBatchLabel').value;
+    var msg = document.getElementById('payrollLockStatusMsg');
+    msg.style.color = "var(--primary)";
+    msg.innerText = "Executing dynamic payroll batch lock & stamping approved records...";
+
+    google.script.run.withSuccessHandler(function(res) {
+      if (res.success) {
+        msg.style.color = "var(--success)";
+        msg.innerText = "Success! Locked Batch ID: " + res.batchId + " | Regular: " + res.totalRegHrs + " hrs | Retro: " + res.totalRetroHrs + " hrs";
+        document.getElementById('lockBatchLabel').value = "";
+        google.script.run.withSuccessHandler(function(dataRes) {
+          allDashboardData = dataRes.data || [];
+          applyAdminFilters(false);
+        }).getAllDashboardData();
+      } else {
+        msg.style.color = "var(--danger)";
+        msg.innerText = "Error: " + (res.error || "Failed to execute payroll lock.");
+      }
+    }).lockAndExportPayroll(labelInput, currentUser.username);
+  }
+
+  function runAutoAdjustProcess() {
+    var threshold = parseInt(document.getElementById('autoAdjThreshold').value, 10) || 5;
+    var msg = document.getElementById('autoAdjStatusMsg');
+    msg.style.color = "var(--primary)";
+    msg.innerText = "Running granular auto-adjustment engine for individual instances <= " + threshold + " minutes...";
+
+    google.script.run.withSuccessHandler(function(res) {
+      if (res.success) {
+        msg.style.color = "var(--success)";
+        msg.innerText = "Success! Adjusted " + res.instancesCount + " instances across " + res.recordsCount + " shift records (" + res.minsRestored + " total mins restored).";
+        google.script.run.withSuccessHandler(function(dataRes) {
+          allDashboardData = dataRes.data || [];
+          populateMultiSelects();
+          applyFilters(true);
+        }).getAllDashboardData();
+      } else {
+        msg.style.color = "var(--danger)";
+        msg.innerText = "Error: " + res.error;
+      }
+    }).executeAutoAdjustEngine(threshold);
+  }
+
+  function exportConsolidatedCsv() {
+    var msg = document.getElementById('exportStatusMsg');
+    msg.style.color = "var(--primary)";
+    msg.innerText = "Preparing CSV export file...";
+
+    google.script.run.withSuccessHandler(function(res) {
+      if (res.success && res.rows.length > 0) {
+        var csvContent = "data:text/csv;charset=utf-8,";
+        res.rows.forEach(function(rowArray) {
+          var row = rowArray.map(function(val) {
+            var cleanVal = (val || "").toString().replace(/"/g, '""');
+            return '"' + cleanVal + '"';
+          }).join(",");
+          csvContent += row + "\r\n";
+        });
+
+        var encodedUri = encodeURI(csvContent);
+        var link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "Consolidated_WFM_Export_" + new Date().getTime() + ".csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        msg.style.color = "var(--success)";
+        msg.innerText = "CSV export downloaded successfully!";
+      } else {
+        msg.style.color = "var(--danger)";
+        msg.innerText = "Export failed: " + (res.error || "No data available.");
+      }
+    }).getExportData();
+  }
+</script>
+
+</body>
+</html>

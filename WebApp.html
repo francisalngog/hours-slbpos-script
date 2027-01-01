@@ -1200,6 +1200,37 @@
     return parseInt(p[0], 10) + (parseInt(p[1], 10) / 60);
   }
 
+  function isCoxObLob(lob) {
+    var norm = (lob || '').toString().toUpperCase().replace(/[\s-]+/g, '');
+    return norm === 'COXOB';
+  }
+
+  function getScheduledHoursDecimal(schedStr) {
+    if (!schedStr) return 0;
+    var raw = schedStr.toString().trim().toUpperCase();
+    if (!raw || raw === 'OFF') return 0;
+    var parts = raw.split(/\s*(?:-|–|TO)\s*/);
+    if (parts.length < 2) return 8;
+    var parsePart = function(s) {
+      var m = s.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/);
+      if (!m) return null;
+      var h = parseInt(m[1], 10);
+      var min = parseInt(m[2] || '0', 10);
+      var ampm = m[3];
+      if (ampm === 'PM' && h < 12) h += 12;
+      if (ampm === 'AM' && h === 12) h = 0;
+      if (h > 23 || min > 59) return null;
+      return h + (min / 60);
+    };
+    var start = parsePart(parts[0]);
+    var end = parsePart(parts[1]);
+    if (start === null || end === null) return 8;
+    var gross = end - start;
+    if (gross <= 0) gross += 24;
+    if (gross > 12) gross = 12;
+    return gross > 5 ? gross - 1 : gross;
+  }
+
   function getStatusHtml(status) {
     var s = (status || "").toUpperCase();
     if(s === 'ON-TIME') return `<span class="badge badge-success">On-Time</span>`;
@@ -2092,11 +2123,14 @@
 
     document.getElementById('dispAgentName').innerText = data[0].agentName;
     document.getElementById('dispAgentId').innerText = "System ID: " + data[0].id;
-    var totalMins = 0; var tbody = document.getElementById('agentTableBody'); tbody.innerHTML = "";
+    var totalMins = 0; var totalOtherMins = 0; var tbody = document.getElementById('agentTableBody'); tbody.innerHTML = "";
     
     data.forEach(function(row) {
       if (row.productive && row.productive !== "0:00") {
         var parts = row.productive.split(':'); totalMins += parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+      }
+      if (row.totalOtherActivity && row.totalOtherActivity !== "0:00") {
+        var oParts = row.totalOtherActivity.split(':'); totalOtherMins += (parseInt(oParts[0], 10) || 0) * 60 + (parseInt(oParts[1], 10) || 0);
       }
       var tr = document.createElement('tr'); tr.style.cursor = "pointer";
       tr.onclick = function() { openDetails(row.id, row.date, row.sched, row.late, row.under, row.sysAdj, row.status, false, row.lob); };
@@ -2104,25 +2138,32 @@
       tbody.appendChild(tr);
     });
     
-    document.getElementById('dispTotalHours').innerText = Math.floor(totalMins / 60) + "h " + (totalMins % 60) + "m";
+    var totalHoursEl = document.getElementById('dispTotalHours');
+    var baseHoursStr = Math.floor(totalMins / 60) + "h " + (totalMins % 60) + "m";
+    if (totalOtherMins > 0) {
+      var oHrsStr = Math.floor(totalOtherMins / 60) + "h " + (totalOtherMins % 60) + "m";
+      totalHoursEl.innerHTML = baseHoursStr + ` <span style="display:inline-block; margin-left:8px; padding:2px 8px; font-size:12px; font-weight:700; color:#1d4ed8; background:#dbeafe; border:1px solid #93c5fd; border-radius:999px; vertical-align:middle;" title="Training / Coaching / System Activity">+${oHrsStr} Other Activity</span>`;
+    } else {
+      totalHoursEl.innerText = baseHoursStr;
+    }
     document.getElementById('agentMetricsGrid').style.display = "grid";
     document.getElementById('agentTableContainer').style.display = "block";
   }
 
   function renderManagerTables(filtered) {
-    var hierarchy = {}; var lobGroups = {}; var grandStats = { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, daysSched:0, daysPresent:0 };
+    var hierarchy = {}; var lobGroups = {}; var grandStats = { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, otherActHrs:0, daysSched:0, daysPresent:0 };
 
     filtered.forEach(function(row) {
       var sup = row.supervisor || 'Unassigned Supervisor'; var agt = row.agentName || 'Unknown Agent'; var lob = row.lob || 'Unknown LOB';
-      if(!hierarchy[sup]) hierarchy[sup] = { agents: {}, stats: { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, daysSched:0, daysPresent:0 } };
-      if(!hierarchy[sup].agents[agt]) hierarchy[sup].agents[agt] = { days: [], stats: { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, daysSched:0, daysPresent:0 } };
-      if(!lobGroups[lob]) lobGroups[lob] = { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, daysSched:0, daysPresent:0 };
+      if(!hierarchy[sup]) hierarchy[sup] = { agents: {}, stats: { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, otherActHrs:0, daysSched:0, daysPresent:0 } };
+      if(!hierarchy[sup].agents[agt]) hierarchy[sup].agents[agt] = { days: [], stats: { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, otherActHrs:0, daysSched:0, daysPresent:0 } };
+      if(!lobGroups[lob]) lobGroups[lob] = { schedHrs:0, prodHrs:0, late:0, under:0, inshift:0, apprSysLost:0, pendSysLost:0, absLost:0, totalLost:0, otherActHrs:0, daysSched:0, daysPresent:0 };
       
-      var isOff = (row.sched.toUpperCase() === 'OFF'); var sHrs = isOff ? 0 : 8; 
+      var isOff = (row.sched.toUpperCase() === 'OFF'); var sHrs = isOff ? 0 : getScheduledHoursDecimal(row.sched); 
       var pHrs = timeToDecimal(row.productive); var lHrs = timeToDecimal(row.late);
       var uHrs = timeToDecimal(row.under); var iHrs = timeToDecimal(row.inshift);
       var apprSysHrs = timeToDecimal(row.sysAdj); 
-      var totalLostHrs = timeToDecimal(row.lost);
+      var totalLostHrs = timeToDecimal(row.lost); var otherActHrs = timeToDecimal(row.totalOtherActivity || '0:00');
 
       var pendSysHrs = timeToDecimal(row.pendingSysLost);
       if (pendSysHrs === 0 && (row.approvalStatus === 'Pending' || row.approvalStatus === '-') && row.status !== 'Absent' && !isOff) {
@@ -2130,13 +2171,13 @@
       }
 
       var absLost = 0; var dSched = isOff ? 0 : 1; var dPresent = (!isOff && row.status !== 'Absent') ? 1 : 0;
-      if (!isOff) { absLost = (row.status === 'Absent') ? 8 : (lHrs + iHrs + pendSysHrs); }
+      if (!isOff) { absLost = (row.status === 'Absent') ? sHrs : (lHrs + iHrs + pendSysHrs); }
       
-      var s = { schedHrs:sHrs, prodHrs:pHrs, late:lHrs, under:uHrs, inshift:iHrs, apprSysLost:apprSysHrs, pendSysLost:pendSysHrs, absLost:absLost, totalLost:totalLostHrs, daysSched:dSched, daysPresent:dPresent };
+      var s = { schedHrs:sHrs, prodHrs:pHrs, late:lHrs, under:uHrs, inshift:iHrs, apprSysLost:apprSysHrs, pendSysLost:pendSysHrs, absLost:absLost, totalLost:totalLostHrs, otherActHrs:otherActHrs, daysSched:dSched, daysPresent:dPresent };
       
       [hierarchy[sup].stats, hierarchy[sup].agents[agt].stats, lobGroups[lob], grandStats].forEach(t => {
         t.schedHrs+=s.schedHrs; t.prodHrs+=s.prodHrs; t.late+=s.late; t.under+=s.under; t.inshift+=s.inshift;
-        t.apprSysLost+=s.apprSysLost; t.pendSysLost+=s.pendSysLost; t.absLost+=s.absLost; t.totalLost+=s.totalLost;
+        t.apprSysLost+=s.apprSysLost; t.pendSysLost+=s.pendSysLost; t.absLost+=s.absLost; t.totalLost+=s.totalLost; t.otherActHrs+=s.otherActHrs;
         t.daysSched+=s.daysSched; t.daysPresent+=s.daysPresent;
       });
       hierarchy[sup].agents[agt].days.push({ row: row, stats: s });
@@ -2850,8 +2891,18 @@
            cList.appendChild(cDiv);
         }
       } else {
-        var cssClass = ev.type === 'LOGIN' ? 'in' : 'out'; li.className = cssClass;
-        li.innerHTML = `<span class="time-event">${ev.timeStr}</span><span class="badge-event ${cssClass}">${ev.type}</span>`;
+        var evTypeUpper = (ev.type || '').toUpperCase();
+        if (evTypeUpper.includes('COACHING') || evTypeUpper.includes('TRAINING') || evTypeUpper.includes('SYSTEM/EQUIPMENT')) {
+          var isSysEq = evTypeUpper.includes('SYSTEM/EQUIPMENT');
+          var pillBg = isSysEq ? '#ede9fe' : '#dbeafe';
+          var pillColor = isSysEq ? '#6d28d9' : '#1d4ed8';
+          var pillBorder = isSysEq ? '#c4b5fd' : '#93c5fd';
+          li.className = 'other-act';
+          li.innerHTML = `<span class="time-event">${ev.timeStr}</span><span class="badge-event" style="background:${pillBg}; color:${pillColor}; border:1px solid ${pillBorder}; padding:2px 8px; border-radius:999px; font-weight:700;">${ev.type}</span>`;
+        } else {
+          var cssClass = ev.type === 'LOGIN' ? 'in' : 'out'; li.className = cssClass;
+          li.innerHTML = `<span class="time-event">${ev.timeStr}</span><span class="badge-event ${cssClass}">${ev.type}</span>`;
+        }
       }
       list.appendChild(li);
     });
@@ -3104,7 +3155,7 @@
      var adjMs = totalMins * 60000;
      var estMs = baseMs + adjMs;
      
-     var isCoxOb = (currentAdminTarget.lob && currentAdminTarget.lob.toUpperCase() === "COX OB");
+     var isCoxOb = (currentAdminTarget.lob && isCoxObLob(currentAdminTarget.lob));
      if (!isCoxOb && estMs > 28800000) estMs = 28800000; 
      
      document.getElementById('calcEst').innerText = formatMsToUi(estMs);
